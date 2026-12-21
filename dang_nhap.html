@@ -4,82 +4,403 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
     html, body { width: 100%; min-height: 100%; margin: 0; padding: 10px; background: transparent; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
 
-    .fullscreen-stage { width: 100%; max-width: 920px; background: linear-gradient(135deg, #0284c7 0%, #2563eb 38%, #7c3aed 75%, #db2777 100%); position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(10px, 2.5vw, 24px); border-radius: 22px; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25); overflow: hidden; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.45; pointer-events: none; }
-    .blob-1 { width: 220px; height: 220px; background: #38bdf8; top: -50px; left: -50px; }
-    .blob-2 { width: 240px; height: 240px; background: #f472b6; bottom: -60px; right: -40px; }
-    .blob-3 { width: 160px; height: 160px; background: #facc15; top: 35%; left: 45%; opacity: 0.25; }
-    .fullscreen-stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1.2px, transparent 1.2px); background-size: 20px 20px; pointer-events: none; }
+    .fullscreen-stage {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 38%, #7c3aed 75%, #db2777 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2.5vw, 24px);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
+      overflow: hidden;
+      isolation: isolate;
+    }
 
-    .main-container { width: 100%; background: rgba(255, 255, 255, 0.97); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 16px; padding: clamp(18px, 3.5vw, 32px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2); position: relative; z-index: 2; display: grid; grid-template-columns: minmax(220px, 0.92fr) minmax(280px, 1.18fr); align-items: center; gap: clamp(18px, 4vw, 34px); }
-    .main-container::after { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 5px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #f59e0b); }
+    /* Lưới chấm công nghệ */
+    .fullscreen-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-    .visual-col { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-    .hero-svg { width: 100%; max-width: 290px; height: auto; filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.16)); }
-    .grade-badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 280px; margin-top: 14px; }
-    .g-badge { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; color: #ffffff; text-align: center; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+    /* Đốm sáng nền */
+    .blob { position: absolute; border-radius: 50%; filter: blur(42px); opacity: 0.45; pointer-events: none; z-index: 0; }
+    .blob-1 { width: 230px; height: 230px; background: #38bdf8; top: -55px; left: -55px; animation: blobFloat 12s ease-in-out infinite alternate; }
+    .blob-2 { width: 250px; height: 250px; background: #f472b6; bottom: -65px; right: -45px; animation: blobFloat 14s ease-in-out infinite alternate-reverse; }
+    .blob-3 { width: 170px; height: 170px; background: #facc15; top: 35%; left: 45%; opacity: 0.28; animation: blobFloat 10s ease-in-out infinite alternate; }
+
+    /* Ánh sáng theo chuột */
+    .cursor-light {
+      position: absolute;
+      z-index: 1;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.35), rgba(56, 189, 248, 0.12) 45%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Sóng chạm cho màn hình cảm ứng */
+    .touch-ripple {
+      position: absolute;
+      z-index: 3;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.75);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      animation: rippleOut 0.65s ease-out forwards;
+    }
+    @keyframes rippleOut { to { transform: translate(-50%, -50%) scale(6.5); opacity: 0; } }
+
+    /* Các hạt & chi tiết trang trí nổi xung quanh sân khấu */
+    .stage-deco { position: absolute; z-index: 1; pointer-events: none; user-select: none; }
+    .deco-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .dc-1 { top: 10px; left: 16px; }
+    .dc-2 { top: 10px; right: 18px; }
+    .dc-3 { bottom: 10px; left: 22px; }
+    .dc-4 { bottom: 10px; right: 22px; }
+
+    .sparkle { color: #fde047; font-size: 18px; text-shadow: 0 0 10px rgba(253, 224, 71, 0.8); }
+    .sp-1 { top: 22%; left: 2%; }
+    .sp-2 { bottom: 24%; right: 2%; color: #38bdf8; }
+    .sp-3 { top: 58%; left: 3%; color: #f472b6; font-size: 15px; }
+
+    .orbit-ring {
+      width: 44px;
+      height: 44px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      top: 14%;
+      right: 3%;
+    }
+    .orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 18px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    /* Phần tử tham gia vật lý va chạm */
+    .phys-el {
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* KHUNG NỘI DUNG CHÍNH */
+    .main-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: clamp(20px, 3.5vw, 34px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(230px, 0.94fr) minmax(280px, 1.16fr);
+      align-items: center;
+      gap: clamp(18px, 4vw, 34px);
+    }
+
+    .main-container::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 5px;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(90deg, #10b981, #0ea5e9, #6366f1, #ec4899, #f97316);
+      background-size: 250% 100%;
+      animation: barFlow 7s linear infinite;
+    }
+
+    /* CỘT TRÁI: HÌNH MINH HỌA & CÁC THẺ KHỐI LỚP */
+    .visual-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      position: relative;
+    }
+
+    .hero-svg {
+      width: 100%;
+      max-width: 290px;
+      height: auto;
+      filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.16));
+      user-select: none;
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .m-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      user-select: none;
+    }
+
+    .grade-badges {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 280px;
+      margin-top: 12px;
+    }
+    .g-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      user-select: none;
+    }
     .gb-6 { background: linear-gradient(90deg, #10b981, #059669); }
     .gb-7 { background: linear-gradient(90deg, #f59e0b, #d97706); }
     .gb-8 { background: linear-gradient(90deg, #0ea5e9, #2563eb); }
     .gb-9 { background: linear-gradient(90deg, #a855f7, #7e22ce); }
 
+    /* CỘT PHẢI: FORM ĐĂNG NHẬP / ĐĂNG KÝ */
     .form-col { display: flex; flex-direction: column; min-width: 0; }
-    .top-pill { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; background: linear-gradient(90deg, #ffedd5, #fce7f3, #e0e7ff); border: 1px solid #f472b6; color: #be185d; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
-    h1 { font-size: clamp(19px, 2.3vw, 24px); line-height: 1.25; font-weight: 900; background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 55%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
 
-    /* Tab chuyển Đăng nhập / Đăng ký */
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: #475569; cursor: pointer; transition: all 0.2s; }
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 6px;
+      background: linear-gradient(90deg, #ffedd5, #fce7f3, #e0e7ff);
+      border: 1px solid #f472b6;
+      color: #be185d;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    h1 {
+      font-size: clamp(19px, 2.3vw, 24px);
+      line-height: 1.28;
+      font-weight: 900;
+      background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 55%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      user-select: none;
+    }
+
+    /* Tab chuyển Đăng nhập / Đăng ký - hiệu ứng nhẹ nhàng tại chỗ */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .auth-tab:hover:not(.active) { color: #1e293b; animation: microWobble 0.35s ease; }
     .auth-tab.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
 
     .inputs-wrap { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-    .field { position: relative; display: flex; align-items: center; }
-    .field-icon { position: absolute; left: 13px; width: 17px; height: 17px; pointer-events: none; }
-    input[type="text"], input[type="password"] { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 14.5px; font-weight: 600; color: #0f172a; background: #f8fafc; outline: none; transition: all 0.2s ease; }
+    .field { position: relative; display: flex; align-items: center; transition: transform 0.2s ease; }
+    .field:focus-within { transform: translateY(-1px); }
+    .field-icon { position: absolute; left: 13px; width: 17px; height: 17px; pointer-events: none; transition: transform 0.25s ease; }
+    .field:focus-within .field-icon { transform: scale(1.12); }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+      transition: all 0.22s ease;
+    }
     input::placeholder { color: #94a3b8; font-weight: 500; font-size: 13.5px; }
-    input:focus { background: #ffffff; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    input:focus { background: #ffffff; border-color: #2563eb; box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15); }
 
     .msg-box { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 9px; margin-bottom: 10px; display: none; }
-    .msg-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; display: block; }
+    .msg-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; display: block; animation: errorShake 0.4s ease; }
     .msg-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; display: block; }
 
-    .btn-submit { width: 100%; background: linear-gradient(90deg, #06b6d4 0%, #2563eb 50%, #7c3aed 100%); color: #ffffff; border: none; padding: 11px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); transition: all 0.2s; }
-    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(124, 58, 237, 0.36); }
-    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(90deg, #06b6d4 0%, #2563eb 50%, #7c3aed 100%);
+      background-size: 200% auto;
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+      transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .btn-submit:hover {
+      background-position: right center;
+      box-shadow: 0 9px 22px rgba(124, 58, 237, 0.36);
+      animation: microWobble 0.4s ease;
+    }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; animation: none; }
 
     /* Giao diện khi đã đăng nhập sẵn */
-    .logged-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 16px; text-align: center; }
-    .logged-name { font-size: 17px; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
+    .logged-box {
+      background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+    }
+    .logged-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 5px;
+      display: inline-block;
+      position: relative;
+      cursor: pointer;
+      padding: 2px 6px;
+      transition: transform 0.3s ease;
+    }
+    .logged-name.is-cracking { transition: none; }
     .logged-sub { font-size: 13.5px; color: #475569; margin-bottom: 14px; }
-    .btn-logout { margin-top: 10px; background: transparent; border: none; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .btn-logout { margin-top: 10px; background: transparent; border: none; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; transition: opacity 0.2s; }
+    .btn-logout:hover { opacity: 0.78; }
+
+    .crack-overlay { position: absolute; inset: -2px -3px; width: calc(100% + 6px); height: calc(100% + 4px); pointer-events: none; opacity: 0; transition: opacity 0.3s ease; overflow: visible; }
+    .crack-overlay path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset 0.35s ease; }
+    .crack-overlay .crack-glow { stroke: rgba(255, 255, 255, 0.92); stroke-width: 2.2; }
+    .crack-overlay .crack-core { stroke: rgba(30, 58, 138, 0.85); stroke-width: 1.1; }
 
     .hidden { display: none !important; }
+
+    /* KEYFRAMES NHẸ NHÀNG */
+    @keyframes barFlow { to { background-position: 250% 50%; } }
+    @keyframes blobFloat {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(20px, -16px, 0) scale(1.08); }
+    }
+    @keyframes microWobble {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-2px) rotate(-0.6deg); }
+      60% { transform: translateX(2px) rotate(0.6deg); }
+    }
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
 
     @media (max-width: 640px) {
       html, body { padding: 4px; align-items: flex-start; }
       .fullscreen-stage { padding: 8px; border-radius: 16px; }
       .main-container { grid-template-columns: 1fr; gap: 10px; padding: 16px 14px; text-align: center; }
-      .hero-svg { display: none; }
+      .hero-svg, .deco-chip, .orbit-ring { display: none; }
       .visual-col { order: 2; }
       .form-col { order: 1; }
-      .grade-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; margin-top: 2px; }
+      .grade-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; margin-top: 6px; }
       .g-badge { font-size: 10.5px; padding: 4px 8px; }
       .top-pill { align-self: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .cursor-light { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="fullscreen-stage">
+  <div class="fullscreen-stage" id="stage">
+    <div class="cursor-light" id="cursorLight"></div>
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
+
+    <!-- CÁC PHẦN TỬ TRANG TRÍ BỔ SUNG CÓ VẬT LÝ -->
+    <span class="stage-deco deco-chip dc-1 phys-el" data-radius="85" data-power="1.3">&lt;/&gt; HTML • CSS</span>
+    <span class="stage-deco deco-chip dc-2 phys-el" data-radius="85" data-power="1.3">⚡ Thuật toán</span>
+    <span class="stage-deco deco-chip dc-3 phys-el" data-radius="85" data-power="1.3">🐍 Python</span>
+    <span class="stage-deco deco-chip dc-4 phys-el" data-radius="85" data-power="1.3">🧩 Scratch 3.0</span>
+    <div class="stage-deco orbit-ring phys-el" data-radius="80" data-power="1.4"></div>
+    <span class="stage-deco sparkle sp-1 phys-el" data-radius="80" data-power="1.4">✦</span>
+    <span class="stage-deco sparkle sp-2 phys-el" data-radius="80" data-power="1.4">✧</span>
+    <span class="stage-deco sparkle sp-3 phys-el" data-radius="80" data-power="1.4">★</span>
+
     <div class="main-container">
       <!-- CỘT TRÁI -->
       <div class="visual-col">
-        <svg class="hero-svg" viewBox="0 0 480 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="hero-svg phys-el" data-radius="110" data-power="0.7" viewBox="0 0 480 350" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="240" cy="175" r="150" fill="url(#bgGrad)" fill-opacity="0.22"/>
           <circle cx="240" cy="175" r="115" fill="url(#bgGrad2)" fill-opacity="0.25"/>
           <path d="M52 125L56 135L66 139L56 143L52 153L48 143L38 139L48 135L52 125Z" fill="#F59E0B"/>
@@ -122,18 +443,24 @@
             <linearGradient id="bgGrad2" x1="125" y1="60" x2="355" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#F472B6"/><stop offset="1" stop-color="#FACC15"/></linearGradient>
           </defs>
         </svg>
+
+        <div class="mini-tags">
+          <span class="m-tag phys-el" data-radius="75" data-power="1.1">📘 Kết nối tri thức</span>
+          <span class="m-tag phys-el" data-radius="75" data-power="1.1">💡 Học tương tác</span>
+        </div>
+
         <div class="grade-badges">
-          <span class="g-badge gb-6">🟢 Tin học 6</span>
-          <span class="g-badge gb-7">🟡 Tin học 7</span>
-          <span class="g-badge gb-8">🔵 Tin học 8</span>
-          <span class="g-badge gb-9">🟣 Tin học 9</span>
+          <span class="g-badge gb-6 phys-el" data-radius="80" data-power="1.15">🟢 Tin học 6</span>
+          <span class="g-badge gb-7 phys-el" data-radius="80" data-power="1.15">🟡 Tin học 7</span>
+          <span class="g-badge gb-8 phys-el" data-radius="80" data-power="1.15">🔵 Tin học 8</span>
+          <span class="g-badge gb-9 phys-el" data-radius="80" data-power="1.15">🟣 Tin học 9</span>
         </div>
       </div>
 
-      <!-- CỘT PHẢI -->
+      <!-- CỘT PHẢI (GIỮ ỔN ĐỊNH FORM ĐĂNG NHẬP / ĐĂNG KÝ) -->
       <div class="form-col">
-        <div class="top-pill">🚀 KHO HỌC LIỆU SỐ MÔN TIN HỌC THCS</div>
-        <h1>Chào mừng em đến với không gian học tập số!</h1>
+        <div class="top-pill phys-el" data-radius="85" data-power="0.9">🚀 KHO HỌC LIỆU SỐ MÔN TIN HỌC THCS</div>
+        <h1 class="phys-el" data-radius="95" data-power="0.75">Chào mừng em đến với không gian học tập số!</h1>
 
         <!-- KHU VỰC ĐÃ ĐĂNG NHẬP SẴN (Tự hiện cho lần sau) -->
         <div id="loggedSection" class="logged-box hidden">
@@ -196,13 +523,74 @@
       });
     };
 
+    /* Hiệu ứng rung & rạn nứt cho tên học sinh khi đã đăng nhập */
+    function attachCrackShake(el) {
+      if (el.dataset.crackAttached) return;
+      el.dataset.crackAttached = "1";
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "crack-overlay");
+      svg.setAttribute("viewBox", "0 0 120 30");
+      svg.setAttribute("preserveAspectRatio", "none");
+
+      [
+        "M 18 2 L 28 11 L 24 19 L 34 28",
+        "M 62 1 L 55 12 L 66 17 L 58 29",
+        "M 95 3 L 88 14 L 98 22 L 91 28"
+      ].forEach(d => {
+        const glow = document.createElementNS(svgNS, "path");
+        glow.setAttribute("d", d); glow.setAttribute("class", "crack-glow");
+        const core = document.createElementNS(svgNS, "path");
+        core.setAttribute("d", d); core.setAttribute("class", "crack-core");
+        svg.append(glow, core);
+      });
+      el.appendChild(svg);
+
+      let rafId = null, startTime = 0, lastTick = 0;
+      function step(now) {
+        const intensity = Math.min((now - startTime) / 3500, 1);
+        const interval = 55 - intensity * 38;
+        if (now - lastTick >= interval) {
+          lastTick = now;
+          const amp = 0.7 + intensity * 3;
+          const rot = 0.4 + intensity * 2;
+          const dx = (Math.random() * 2 - 1) * amp;
+          const dy = (Math.random() * 2 - 1) * (amp * 0.75);
+          const dr = (Math.random() * 2 - 1) * rot;
+          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${dr.toFixed(2)}deg)`;
+        }
+        svg.style.opacity = (0.28 + intensity * 0.72).toFixed(2);
+        const offset = Math.max(0, 120 - (35 + intensity * 85));
+        svg.querySelectorAll("path").forEach(p => { p.style.strokeDashoffset = offset.toFixed(1); });
+        rafId = requestAnimationFrame(step);
+      }
+
+      el.addEventListener("mouseenter", () => {
+        startTime = performance.now(); lastTick = 0;
+        el.classList.add("is-cracking");
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(step);
+      });
+      el.addEventListener("mouseleave", () => {
+        cancelAnimationFrame(rafId);
+        el.classList.remove("is-cracking");
+        el.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
+        svg.style.opacity = "0";
+        svg.querySelectorAll("path").forEach(p => { p.style.strokeDashoffset = "120"; });
+      });
+    }
+
     function checkSavedUser() {
       try {
         const saved = JSON.parse(localStorage.getItem("hoclieu_user"));
         if (saved && saved.username) {
           document.getElementById("authSection").classList.add("hidden");
           document.getElementById("loggedSection").classList.remove("hidden");
-          document.getElementById("welcomeName").innerText = "Xin chào, " + saved.fullname + "!";
+          const nameEl = document.getElementById("welcomeName");
+          nameEl.textContent = "Xin chào, " + saved.fullname + "!";
+          delete nameEl.dataset.crackAttached;
+          attachCrackShake(nameEl);
           document.getElementById("welcomeInfo").innerText = "Lớp " + saved.classname + " • Tài khoản: @" + saved.username;
         }
       } catch (e) {}
@@ -220,7 +608,9 @@
 
     function showMsg(text, type) {
       const box = document.getElementById("msgBox");
-      box.className = "msg-box" + (type ? " msg-" + type : "");
+      box.className = "msg-box";
+      void box.offsetWidth; // Kích hoạt lại animation rung nhẹ khi báo lỗi
+      if (type) box.classList.add("msg-" + type);
       box.innerText = text;
     }
 
@@ -271,6 +661,118 @@
       document.getElementById("authSection").classList.remove("hidden");
       document.getElementById("password").value = "";
       showMsg("", "");
+    }
+
+    /* =================================
+       VẬT LÝ VA CHẠM – PHÂN TÁN – HỒI VỊ (3 GIÂY)
+    ================================= */
+    const stage = document.getElementById("stage");
+    const light = document.getElementById("cursorLight");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reduceMotion) {
+      const RETURN_DELAY = 3000;
+      const HIT_COOLDOWN = 420;
+      const MAX_X = 95;
+      const MAX_Y = 55;
+
+      const items = Array.from(document.querySelectorAll(".phys-el")).map((el, i) => ({
+        el,
+        radius: parseFloat(el.dataset.radius || "85"),
+        power: parseFloat(el.dataset.power || "1"),
+        x: 0, y: 0, rot: 0, scale: 1,
+        vx: 0, vy: 0, vRot: 0,
+        state: "idle",
+        impactTime: 0,
+        lastHit: 0,
+        phase: i * 1.41 + Math.random() * 2,
+        speed: 0.0012 + (i % 4) * 0.00025,
+        floatAmp: 2.1 + (i % 3) * 0.85,
+        driftPhase: Math.random() * Math.PI * 2
+      }));
+
+      function applyImpulse(clientX, clientY, radiusScale = 1) {
+        const now = performance.now();
+        items.forEach(item => {
+          if (now - item.lastHit < HIT_COOLDOWN) return;
+          const rect = item.el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const nearX = Math.max(rect.left, Math.min(clientX, rect.right));
+          const nearY = Math.max(rect.top, Math.min(clientY, rect.bottom));
+          const dist = Math.hypot(clientX - nearX, clientY - nearY);
+
+          if (dist < (item.radius * 0.55) * radiusScale) {
+            let angle = Math.atan2(cy - clientY, cx - clientX) + (Math.random() - 0.5) * 0.9;
+            const force = (5 + Math.random() * 4) * item.power;
+            item.vx = Math.cos(angle) * force;
+            item.vy = Math.sin(angle) * force * 0.85;
+            item.vRot = (Math.random() - 0.5) * 3.5 * item.power;
+            item.scale = 1 + (Math.random() * 0.05 - 0.02);
+            item.state = "scattered";
+            item.impactTime = now;
+            item.lastHit = now;
+          }
+        });
+      }
+
+      stage.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        const rect = stage.getBoundingClientRect();
+        light.style.left = (e.clientX - rect.left) + "px";
+        light.style.top = (e.clientY - rect.top) + "px";
+        light.style.opacity = "0.9";
+        applyImpulse(e.clientX, e.clientY, 1);
+      });
+
+      stage.addEventListener("pointerleave", () => { light.style.opacity = "0"; });
+
+      stage.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse") return;
+        const rect = stage.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        ripple.className = "touch-ripple";
+        ripple.style.left = (e.clientX - rect.left) + "px";
+        ripple.style.top = (e.clientY - rect.top) + "px";
+        stage.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
+        applyImpulse(e.clientX, e.clientY, 1.5);
+      });
+
+      function tick(now) {
+        items.forEach(item => {
+          const idleX = Math.cos(now * item.speed + item.phase) * (item.floatAmp * 0.7);
+          const idleY = Math.sin(now * item.speed * 1.15 + item.phase) * item.floatAmp;
+          const idleRot = Math.sin(now * item.speed * 0.8 + item.phase) * 0.7;
+
+          if (item.state === "idle") {
+            item.x = idleX; item.y = idleY; item.rot = idleRot; item.scale = 1;
+          } else if (item.state === "scattered") {
+            item.vx *= 0.935; item.vy *= 0.935; item.vRot *= 0.945;
+            const driftX = Math.sin(now * 0.0022 + item.driftPhase) * 0.3;
+            const driftY = Math.cos(now * 0.0019 + item.driftPhase) * 0.3;
+            item.x = Math.max(-MAX_X, Math.min(MAX_X, item.x + item.vx + driftX));
+            item.y = Math.max(-MAX_Y, Math.min(MAX_Y, item.y + item.vy + driftY));
+            item.rot = Math.max(-20, Math.min(20, item.rot + item.vRot + Math.sin(now * 0.002 + item.phase) * 0.08));
+            if (now - item.impactTime >= RETURN_DELAY) item.state = "returning";
+          } else if (item.state === "returning") {
+            item.x += (idleX - item.x) * 0.085;
+            item.y += (idleY - item.y) * 0.085;
+            item.rot += (idleRot - item.rot) * 0.085;
+            item.scale += (1 - item.scale) * 0.1;
+            if (Math.hypot(item.x - idleX, item.y - idleY) < 0.35 && Math.abs(item.rot - idleRot) < 0.15) {
+              item.x = idleX; item.y = idleY; item.rot = idleRot; item.scale = 1; item.state = "idle";
+            }
+          }
+
+          item.el.style.transform =
+            `translate3d(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px, 0) rotate(${item.rot.toFixed(2)}deg) scale(${item.scale.toFixed(3)})`;
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     }
   </script>
 </body>
