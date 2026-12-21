@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: transparent; padding: 4px 8px; }
+    .user-bar {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+      font-size: 13.5px;
+    }
+    .user-info { display: flex; align-items: center; gap: 8px; color: #0f172a; font-weight: 600; flex-wrap: wrap; }
+    .badge-class { background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .btn-action {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-action:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .btn-login { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .btn-login:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="user-bar" id="userBar">
+    <div class="user-info" id="userText">👋 Đang kiểm tra tài khoản...</div>
+    <div id="userBtns"></div>
+  </div>
+
+  <script>
+    const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
+
+    function renderBar() {
+      const textEl = document.getElementById("userText");
+      const btnEl = document.getElementById("userBtns");
+      let user = null;
+
+      try {
+        user = JSON.parse(localStorage.getItem("hoclieu_user"));
+      } catch (e) {}
+
+      if (user && user.fullname) {
+        textEl.innerHTML = `👋 Xin chào, <b>${user.fullname}</b> <span class="badge-class">Lớp ${user.classname}</span>`;
+        btnEl.innerHTML = `<button class="btn-action" onclick="handleLogout()">Đăng xuất</button>`;
+      } else {
+        textEl.innerHTML = `👤 Bạn đang xem với tư cách <b>Khách</b> (chưa đăng nhập)`;
+        btnEl.innerHTML = `<a href="${LOGIN_URL}" target="_blank" class="btn-action btn-login">Đăng nhập / Tạo tài khoản</a>`;
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("hoclieu_user");
+      renderBar();
+      window.open(LOGIN_URL, "_blank");
+    }
+
+    renderBar();
+  </script>
+</body>
+</html>
