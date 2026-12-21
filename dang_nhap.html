@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; margin: 0; padding: 10px; background: transparent; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+
+    .fullscreen-stage { width: 100%; max-width: 920px; background: linear-gradient(135deg, #0284c7 0%, #2563eb 38%, #7c3aed 75%, #db2777 100%); position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(10px, 2.5vw, 24px); border-radius: 22px; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25); overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.45; pointer-events: none; }
+    .blob-1 { width: 220px; height: 220px; background: #38bdf8; top: -50px; left: -50px; }
+    .blob-2 { width: 240px; height: 240px; background: #f472b6; bottom: -60px; right: -40px; }
+    .blob-3 { width: 160px; height: 160px; background: #facc15; top: 35%; left: 45%; opacity: 0.25; }
+    .fullscreen-stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1.2px, transparent 1.2px); background-size: 20px 20px; pointer-events: none; }
+
+    .main-container { width: 100%; background: rgba(255, 255, 255, 0.97); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 16px; padding: clamp(18px, 3.5vw, 32px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2); position: relative; z-index: 2; display: grid; grid-template-columns: minmax(220px, 0.92fr) minmax(280px, 1.18fr); align-items: center; gap: clamp(18px, 4vw, 34px); }
+    .main-container::after { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 5px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #f59e0b); }
+
+    .visual-col { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+    .hero-svg { width: 100%; max-width: 290px; height: auto; filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.16)); }
+    .grade-badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 280px; margin-top: 14px; }
+    .g-badge { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; color: #ffffff; text-align: center; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+    .gb-6 { background: linear-gradient(90deg, #10b981, #059669); }
+    .gb-7 { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .gb-8 { background: linear-gradient(90deg, #0ea5e9, #2563eb); }
+    .gb-9 { background: linear-gradient(90deg, #a855f7, #7e22ce); }
+
+    .form-col { display: flex; flex-direction: column; min-width: 0; }
+    .top-pill { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; background: linear-gradient(90deg, #ffedd5, #fce7f3, #e0e7ff); border: 1px solid #f472b6; color: #be185d; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { font-size: clamp(19px, 2.3vw, 24px); line-height: 1.25; font-weight: 900; background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 55%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+
+    /* Tab chuyển Đăng nhập / Đăng ký */
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+    .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: #475569; cursor: pointer; transition: all 0.2s; }
+    .auth-tab.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
+
+    .inputs-wrap { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .field { position: relative; display: flex; align-items: center; }
+    .field-icon { position: absolute; left: 13px; width: 17px; height: 17px; pointer-events: none; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 14.5px; font-weight: 600; color: #0f172a; background: #f8fafc; outline: none; transition: all 0.2s ease; }
+    input::placeholder { color: #94a3b8; font-weight: 500; font-size: 13.5px; }
+    input:focus { background: #ffffff; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+
+    .msg-box { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 9px; margin-bottom: 10px; display: none; }
+    .msg-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; display: block; }
+    .msg-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; display: block; }
+
+    .btn-submit { width: 100%; background: linear-gradient(90deg, #06b6d4 0%, #2563eb 50%, #7c3aed 100%); color: #ffffff; border: none; padding: 11px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); transition: all 0.2s; }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(124, 58, 237, 0.36); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* Giao diện khi đã đăng nhập sẵn */
+    .logged-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 14px; padding: 16px; text-align: center; }
+    .logged-name { font-size: 17px; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
+    .logged-sub { font-size: 13.5px; color: #475569; margin-bottom: 14px; }
+    .btn-logout { margin-top: 10px; background: transparent; border: none; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      html, body { padding: 4px; align-items: flex-start; }
+      .fullscreen-stage { padding: 8px; border-radius: 16px; }
+      .main-container { grid-template-columns: 1fr; gap: 10px; padding: 16px 14px; text-align: center; }
+      .hero-svg { display: none; }
+      .visual-col { order: 2; }
+      .form-col { order: 1; }
+      .grade-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; margin-top: 2px; }
+      .g-badge { font-size: 10.5px; padding: 4px 8px; }
+      .top-pill { align-self: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fullscreen-stage">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="main-container">
+      <!-- CỘT TRÁI -->
+      <div class="visual-col">
+        <svg class="hero-svg" viewBox="0 0 480 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="240" cy="175" r="150" fill="url(#bgGrad)" fill-opacity="0.22"/>
+          <circle cx="240" cy="175" r="115" fill="url(#bgGrad2)" fill-opacity="0.25"/>
+          <path d="M52 125L56 135L66 139L56 143L52 153L48 143L38 139L48 135L52 125Z" fill="#F59E0B"/>
+          <path d="M432 105L435 113L443 116L435 119L432 127L429 119L421 116L429 113L432 105Z" fill="#EC4899"/>
+          <circle cx="88" cy="245" r="8" fill="#10B981"/>
+          <circle cx="408" cy="248" r="10" fill="#38BDF8"/>
+          <rect x="20" y="34" width="128" height="54" rx="16" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="3"/>
+          <path d="M48 68H74C79.5 68 84 63.5 84 58C84 52.9 80.1 48.7 75.1 48.1C73.1 42.2 67.5 38 61 38C53 38 46.5 44.5 46.5 52.5C42.4 52.9 39 56.4 39 60.5C39 64.6 42.9 68 48 68Z" fill="#0284C7"/>
+          <text x="92" y="65" fill="#0369A1" font-family="monospace" font-weight="900" font-size="16">0101</text>
+          <rect x="322" y="28" width="136" height="56" rx="16" fill="#0F172A" stroke="#EC4899" stroke-width="3"/>
+          <text x="342" y="63" fill="#38BDF8" font-family="monospace" font-weight="900" font-size="22">&lt;/Code&gt;</text>
+          <rect x="92" y="88" width="276" height="174" rx="18" fill="#0F172A" stroke="#2563EB" stroke-width="5"/>
+          <rect x="108" y="104" width="244" height="138" rx="10" fill="#1E293B"/>
+          <circle cx="124" cy="118" r="5.5" fill="#F87171"/>
+          <circle cx="140" cy="118" r="5.5" fill="#FBBF24"/>
+          <circle cx="156" cy="118" r="5.5" fill="#34D399"/>
+          <rect x="122" y="136" width="126" height="18" rx="6" fill="#38BDF8"/>
+          <rect x="138" y="162" width="144" height="18" rx="6" fill="#A855F7"/>
+          <rect x="138" y="188" width="112" height="18" rx="6" fill="#10B981"/>
+          <rect x="122" y="214" width="94" height="16" rx="6" fill="#F59E0B"/>
+          <rect x="294" y="194" width="12" height="36" rx="4" fill="#38BDF8"/>
+          <rect x="312" y="174" width="12" height="56" rx="4" fill="#F472B6"/>
+          <rect x="330" y="152" width="12" height="78" rx="4" fill="#FACC15"/>
+          <path d="M62 262H398L378 284H82L62 262Z" fill="#E2E8F0" stroke="#64748B" stroke-width="3"/>
+          <rect x="196" y="268" width="68" height="6" rx="3" fill="#64748B"/>
+          <g transform="translate(365, 185)">
+            <line x1="42" y1="0" x2="42" y2="14" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="42" cy="0" r="6" fill="#EC4899"/>
+            <rect x="10" y="14" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="3.5"/>
+            <rect x="20" y="24" width="44" height="24" rx="8" fill="#0F172A"/>
+            <circle cx="32" cy="36" r="5" fill="#38BDF8"/>
+            <circle cx="52" cy="36" r="5" fill="#38BDF8"/>
+            <rect x="18" y="66" width="48" height="36" rx="12" fill="#3B82F6" stroke="#1D4ED8" stroke-width="3"/>
+            <circle cx="42" cy="84" r="8" fill="#FACC15"/>
+            <path d="M16 74L2 58" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+            <path d="M68 74L84 62" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <defs>
+            <linearGradient id="bgGrad" x1="90" y1="25" x2="390" y2="325" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#A855F7"/></linearGradient>
+            <linearGradient id="bgGrad2" x1="125" y1="60" x2="355" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#F472B6"/><stop offset="1" stop-color="#FACC15"/></linearGradient>
+          </defs>
+        </svg>
+        <div class="grade-badges">
+          <span class="g-badge gb-6">🟢 Tin học 6</span>
+          <span class="g-badge gb-7">🟡 Tin học 7</span>
+          <span class="g-badge gb-8">🔵 Tin học 8</span>
+          <span class="g-badge gb-9">🟣 Tin học 9</span>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI -->
+      <div class="form-col">
+        <div class="top-pill">🚀 KHO HỌC LIỆU SỐ MÔN TIN HỌC THCS</div>
+        <h1>Chào mừng em đến với không gian học tập số!</h1>
+
+        <!-- KHU VỰC ĐÃ ĐĂNG NHẬP SẴN (Tự hiện cho lần sau) -->
+        <div id="loggedSection" class="logged-box hidden">
+          <div class="logged-name" id="welcomeName"></div>
+          <div class="logged-sub" id="welcomeInfo"></div>
+          <button class="btn-submit" onclick="goCatalog()">Vào Kho học liệu ngay →</button>
+          <button class="btn-logout" onclick="logout()">Đăng xuất / Đổi tài khoản</button>
+        </div>
+
+        <!-- KHU VỰC FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
+        <div id="authSection">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin" onclick="switchMode('login')">Đăng nhập</button>
+            <button class="auth-tab" id="tabRegister" onclick="switchMode('register')">Tạo tài khoản</button>
+          </div>
+
+          <div id="msgBox" class="msg-box"></div>
+
+          <div class="inputs-wrap">
+            <!-- Chỉ hiện khi Tạo tài khoản -->
+            <div class="field hidden" id="fieldFullname">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="fullname" placeholder="Họ và tên (VD: Nguyễn Văn A)">
+            </div>
+            <div class="field hidden" id="fieldClassname">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <input type="text" id="classname" placeholder="Lớp (VD: 8A1)">
+            </div>
+
+            <!-- Hiện ở cả 2 tab -->
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+              <input type="text" id="username" placeholder="Tên đăng nhập (viết liền, không dấu)">
+            </div>
+            <div class="field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)">
+            </div>
+          </div>
+
+          <button class="btn-submit" id="submitBtn" onclick="handleAuth()">
+            <span id="btnText">Đăng nhập vào học ngay →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby17Wnu9FvJsPfhDlomrdjQD9_ikCSzPFuG_6kRREgMqcyaKPPBL_IREGgbshH8pp8q/exec";
+    const HOME_CATALOG_URL = "https://sites.google.com/view/khohoclieusothcs/kho-hoc-lieu";
+    let currentMode = "login";
+
+    window.onload = function () {
+      checkSavedUser();
+      ["fullname", "classname", "username", "password"].forEach(id => {
+        document.getElementById(id).addEventListener("keydown", e => {
+          if (e.key === "Enter") handleAuth();
+        });
+      });
+    };
+
+    function checkSavedUser() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("hoclieu_user"));
+        if (saved && saved.username) {
+          document.getElementById("authSection").classList.add("hidden");
+          document.getElementById("loggedSection").classList.remove("hidden");
+          document.getElementById("welcomeName").innerText = "Xin chào, " + saved.fullname + "!";
+          document.getElementById("welcomeInfo").innerText = "Lớp " + saved.classname + " • Tài khoản: @" + saved.username;
+        }
+      } catch (e) {}
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("fieldFullname").classList.toggle("hidden", mode === "login");
+      document.getElementById("fieldClassname").classList.toggle("hidden", mode === "login");
+      document.getElementById("btnText").innerText = mode === "login" ? "Đăng nhập vào học ngay →" : "Tạo tài khoản & Vào học →";
+      showMsg("", "");
+    }
+
+    function showMsg(text, type) {
+      const box = document.getElementById("msgBox");
+      box.className = "msg-box" + (type ? " msg-" + type : "");
+      box.innerText = text;
+    }
+
+    async function handleAuth() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const fullname = document.getElementById("fullname").value.trim();
+      const classname = document.getElementById("classname").value.trim().toUpperCase();
+
+      if (!username || !password) return showMsg("Vui lòng nhập Tên đăng nhập và Mật khẩu!", "error");
+      if (currentMode === "register" && (!fullname || !classname)) return showMsg("Vui lòng nhập đầy đủ Họ tên và Lớp!", "error");
+      if (currentMode === "register" && password.length < 4) return showMsg("Mật khẩu cần ít nhất 4 ký tự nhé!", "error");
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      showMsg("Đang kiểm tra dữ liệu...", "success");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: currentMode, username, password, fullname, classname })
+        });
+        const result = await res.json();
+
+        if (result.status === "success") {
+          localStorage.setItem("hoclieu_user", JSON.stringify(result.user));
+          showMsg("Thành công! Đang chuyển vào Kho học liệu...", "success");
+          checkSavedUser();
+          setTimeout(() => goCatalog(), 600);
+        } else {
+          showMsg(result.message || "Có lỗi xảy ra!", "error");
+        }
+      } catch (err) {
+        showMsg("Không kết nối được máy chủ. Em thử lại sau nhé!", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function goCatalog() {
+      window.open(HOME_CATALOG_URL, "_blank");
+    }
+
+    function logout() {
+      localStorage.removeItem("hoclieu_user");
+      document.getElementById("loggedSection").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("password").value = "";
+      showMsg("", "");
+    }
+  </script>
+</body>
+</html>
