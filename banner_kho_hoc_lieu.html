@@ -1,342 +1,860 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    html, body { width: 100%; background: transparent; padding: 6px; overflow-x: hidden; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ecfdf5">
 
-    .edu-banner {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 48%, #ecfdf5 100%);
-      border: 2px solid #bae6fd;
-      border-radius: 24px;
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-    }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
 
-    /* Thanh nhấn màu chuẩn giáo dục phía trên cùng */
-    .edu-banner::before {
-      content: "";
-      display: block;
-      width: 100%;
-      height: 5px;
-      background: linear-gradient(90deg, #10b981 0%, #0ea5e9 50%, #6366f1 100%);
-    }
+:root {
+  --green: #059669;
+  --dark: #064e3b;
+  --mint: #a7f3d0;
+  --white: #ffffff;
+}
 
-    /* Lưới chấm nhẹ mang hơi hướng công nghệ */
-    .bg-pattern {
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(14, 165, 233, 0.14) 1.2px, transparent 1.2px);
-      background-size: 22px 22px;
-      pointer-events: none;
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
 
-    /* THANH TÀI KHOẢN TÍCH HỢP */
-    .top-bar {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 20px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid #e2e8f0;
-    }
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: transparent;
+  overflow-x: hidden;
+}
 
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
+body {
+  padding: 9px;
+}
 
-    .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #0284c7, #10b981);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
-    }
+.hero-wrapper {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1100px;
+  min-height: 350px;
+  margin: auto;
+  padding: 18px 25px 35px;
+  overflow: hidden;
 
-    .user-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      font-size: 13.5px;
-      color: #334155;
-    }
+  border: 1px solid rgba(52,211,153,.55);
+  border-radius: 27px;
 
-    .user-name {
-      font-weight: 700;
-      color: #0f172a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.95), transparent 40%),
+    radial-gradient(ellipse at 90% 90%, rgba(110,231,183,.55), transparent 45%),
+    linear-gradient(135deg,#ecfdf5,#d1fae5,#a7f3d0);
 
-    .badge-class {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 11.5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+  box-shadow:
+    0 15px 45px rgba(5,150,105,.13),
+    inset 0 1px 0 rgba(255,255,255,.9);
 
-    .btn-action {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #fff1f2;
-      color: #be123c;
-      border: 1px solid #fecdd3;
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-    .btn-action:hover { background: #e11d48; color: #ffffff; border-color: #e11d48; }
+  animation: entrance .9s cubic-bezier(.2,.8,.2,1) both;
+}
 
-    .btn-login {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
-    .btn-login:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+/* Animated border */
 
-    /* NỘI DUNG CHÍNH 2 CỘT */
-    .hero-body {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      align-items: center;
-      gap: 24px;
-      padding: 24px 28px 26px;
-    }
+.hero-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
 
-    .hero-text {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
+  background: conic-gradient(
+    from 0deg,
+    transparent 0%,
+    rgba(16,185,129,.1) 15%,
+    #34d399 30%,
+    transparent 45%,
+    #6ee7b7 65%,
+    transparent 80%
+  );
 
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #0f766e;
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+  animation: borderRotate 9s linear infinite;
 
-    h1 {
-      font-size: clamp(24px, 3.6vw, 38px);
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.15;
-      letter-spacing: -0.3px;
-    }
-    h1 span {
-      background: linear-gradient(90deg, #0284c7, #059669);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 
-    .subtitle {
-      font-size: clamp(13.5px, 1.6vw, 15.5px);
-      color: #475569;
-      line-height: 1.55;
-      max-width: 540px;
-      font-weight: 500;
-    }
+  pointer-events: none;
+}
 
-    .edu-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
-    }
+.hero-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,.2) 48%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: backgroundShine 9s ease-in-out infinite;
+  pointer-events: none;
+}
 
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-    }
-    .chip-blue { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-    .chip-green { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
-    .chip-purple { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+/* Cursor spotlight */
 
-    /* CỘT HÌNH MINH HỌA SVG */
-    .hero-visual {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-svg {
-      width: 100%;
-      max-width: 270px;
-      height: auto;
-      filter: drop-shadow(0 8px 16px rgba(2, 132, 199, 0.14));
-    }
+.cursor-light {
+  position: absolute;
+  z-index: 0;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255,255,255,.5),
+    rgba(52,211,153,.12) 40%,
+    transparent 70%
+  );
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
 
-    /* RESPONSIVE CHO ĐIỆN THOẠI & TABLET NHỎ */
-    @media (max-width: 680px) {
-      .hero-body {
-        grid-template-columns: 1fr;
-        text-align: center;
-        padding: 18px 16px 20px;
-        gap: 14px;
-      }
-      .hero-text { align-items: center; }
-      .edu-chips { justify-content: center; }
-      .hero-visual { display: none; }
-      .top-bar { padding: 8px 12px; }
-      .greet-prefix { display: none; }
-      .avatar { width: 28px; height: 28px; font-size: 12.5px; }
-      .user-meta { font-size: 12.5px; gap: 5px; }
-      .badge-class { font-size: 11px; padding: 2px 7px; }
-      .btn-action { padding: 5px 9px; font-size: 11.5px; }
-    }
-  </style>
+/* BACKGROUND ORBS */
+
+.orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.orb-1 {
+  width: 190px;
+  height: 190px;
+  top: -70px;
+  left: -55px;
+  background: rgba(255,255,255,.6);
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 150px;
+  height: 150px;
+  right: -40px;
+  bottom: -55px;
+  background: rgba(52,211,153,.22);
+  animation: orbFloat 10s ease-in-out infinite alternate-reverse;
+}
+
+.orb-3 {
+  width: 80px;
+  height: 80px;
+  right: 15%;
+  top: 15%;
+  background: rgba(255,255,255,.4);
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+
+/* DECORATIVE PARTICLES */
+
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(5,150,105,.4);
+  box-shadow: 0 0 12px rgba(16,185,129,.4);
+  animation: particleMove var(--duration) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+.particle:nth-child(1) {left:12%;top:30%;--duration:6s;--delay:0s}
+.particle:nth-child(2) {left:25%;top:75%;--duration:8s;--delay:1s}
+.particle:nth-child(3) {left:80%;top:25%;--duration:7s;--delay:2s}
+.particle:nth-child(4) {left:90%;top:65%;--duration:9s;--delay:.5s}
+.particle:nth-child(5) {left:70%;top:85%;--duration:6s;--delay:1.5s}
+.particle:nth-child(6) {left:45%;top:15%;--duration:8s;--delay:2.5s}
+.particle:nth-child(7) {left:5%;top:60%;--duration:7s;--delay:1s}
+.particle:nth-child(8) {left:60%;top:35%;--duration:9s;--delay:3s}
+.particle:nth-child(9) {left:35%;top:90%;--duration:7s;--delay:2s}
+.particle:nth-child(10) {left:95%;top:15%;--duration:8s;--delay:1s}
+
+/* FLOATING DECORATIONS */
+
+.ring {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  border: 1.5px solid rgba(5,150,105,.2);
+  border-radius: 50%;
+  top: 45%;
+  left: 7%;
+  animation: ringRotate 12s linear infinite;
+  pointer-events: none;
+}
+
+.ring::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  top: -5px;
+  left: 25px;
+  box-shadow: 0 0 12px #34d399;
+}
+
+.sparkle {
+  position: absolute;
+  color: rgba(5,150,105,.45);
+  font-size: 23px;
+  animation: sparkle 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sparkle-1 {top:25%;right:9%}
+.sparkle-2 {bottom:20%;left:15%;animation-delay:1s}
+.sparkle-3 {top:65%;right:13%;animation-delay:2s}
+
+/* ACCOUNT BAR */
+
+.user-bar {
+  position: relative;
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 10px 14px;
+  margin-bottom: 28px;
+
+  background: rgba(255,255,255,.7);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 14px;
+
+  box-shadow: 0 5px 18px rgba(6,95,70,.07);
+
+  animation: slideDown .8s .1s both;
+  transition: .3s ease;
+}
+
+.user-bar:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 10px 25px rgba(6,95,70,.12);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #064e3b;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+  flex: 1;
+}
+
+.user-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge-class {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 7px;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  font-size: 11px;
+  font-weight: 800;
+  transition: .3s;
+}
+
+.badge-class:hover {
+  transform: translateY(-2px) scale(1.06);
+  background: #bae6fd;
+}
+
+#userBtns {
+  flex-shrink: 0;
+}
+
+.btn-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  padding: 7px 14px;
+  border-radius: 9px;
+
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition: .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.btn-action::before {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 200%;
+  left: -100%;
+  top: -50%;
+  background: rgba(255,255,255,.4);
+  transform: rotate(25deg);
+  transition: left .5s;
+}
+
+.btn-action:hover::before {
+  left: 150%;
+}
+
+.btn-action:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 16px rgba(0,0,0,.1);
+  background: #dc2626;
+  color: white;
+}
+
+.btn-login {
+  background: linear-gradient(135deg,#dbeafe,#bfdbfe);
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.btn-login:hover {
+  background: linear-gradient(135deg,#2563eb,#1d4ed8);
+  color: white;
+}
+
+/* HERO CONTENT */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 13px;
+}
+
+/* WELCOME PILL */
+
+.welcome-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 7px 17px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,.8);
+  border: 1px solid rgba(110,231,183,.8);
+
+  color: #065f46;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+
+  box-shadow: 0 4px 15px rgba(6,95,70,.07);
+
+  animation: reveal .8s .2s both;
+  transition: .3s;
+}
+
+.welcome-pill:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 20px rgba(6,95,70,.13);
+}
+
+.dot-coral {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 0 0 4px rgba(249,115,22,.12);
+  animation: pulse 2s infinite;
+}
+
+/* TITLE */
+
+h1 {
+  font-size: clamp(28px,5vw,47px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: .5px;
+
+  background: linear-gradient(
+    100deg,
+    #064e3b,
+    #059669,
+    #10b981,
+    #047857,
+    #064e3b
+  );
+
+  background-size: 300% auto;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter: drop-shadow(0 3px 2px rgba(6,95,70,.1));
+
+  animation:
+    reveal .9s .3s both,
+    textGradient 8s linear infinite;
+
+  transition: transform .4s;
+}
+
+h1:hover {
+  transform: scale(1.04);
+}
+
+/* SUBJECT BADGE */
+
+.subject-badge {
+  position: relative;
+  overflow: hidden;
+
+  padding: 10px 24px;
+  border-radius: 11px;
+
+  color: white;
+  background: linear-gradient(110deg,#059669,#047857,#065f46);
+  background-size: 200% auto;
+
+  font-size: clamp(12px,2vw,16px);
+  font-weight: 800;
+  letter-spacing: .5px;
+
+  box-shadow:
+    0 6px 18px rgba(5,150,105,.22),
+    inset 0 1px 0 rgba(255,255,255,.2);
+
+  animation: reveal .9s .4s both;
+
+  transition: .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.subject-badge::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,.4),
+    transparent
+  );
+  transform: skewX(-25deg);
+  transition: left .7s;
+}
+
+.subject-badge:hover {
+  transform: translateY(-5px) scale(1.04);
+  box-shadow: 0 12px 25px rgba(5,150,105,.3);
+}
+
+.subject-badge:hover::after {
+  left: 150%;
+}
+
+/* DESCRIPTION */
+
+.hero-desc {
+  max-width: 680px;
+  margin-top: 2px;
+
+  color: #065f46;
+  font-size: clamp(12.5px,1.8vw,15px);
+  font-weight: 500;
+  line-height: 1.85;
+
+  animation: reveal .9s .5s both;
+}
+
+/* TAG */
+
+.hero-tags {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 9px 19px;
+  margin-top: 5px;
+
+  color: #047857;
+  background: rgba(255,255,255,.7);
+
+  border: 1px solid rgba(16,185,129,.3);
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .6px;
+
+  box-shadow: 0 4px 12px rgba(6,95,70,.05);
+
+  animation: reveal .9s .6s both;
+
+  transition: .35s;
+}
+
+.hero-tags:hover {
+  transform: translateY(-4px);
+  background: white;
+  border-color: #34d399;
+  box-shadow: 0 9px 22px rgba(16,185,129,.16);
+}
+
+/* KEYFRAMES */
+
+@keyframes entrance {
+  from {opacity:0;transform:translateY(20px) scale(.98)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+@keyframes reveal {
+  from {opacity:0;transform:translateY(22px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes slideDown {
+  from {opacity:0;transform:translateY(-15px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes borderRotate {
+  to {transform:rotate(360deg)}
+}
+
+@keyframes backgroundShine {
+  0%,65% {transform:translateX(-100%)}
+  100% {transform:translateX(100%)}
+}
+
+@keyframes orbFloat {
+  0% {transform:translate(0,0) scale(1)}
+  50% {transform:translate(35px,-20px) scale(1.12)}
+  100% {transform:translate(-15px,25px) scale(.95)}
+}
+
+@keyframes particleMove {
+  from {transform:translate(0,0);opacity:.2}
+  to {transform:translate(25px,-35px);opacity:.9}
+}
+
+@keyframes ringRotate {
+  to {transform:rotate(360deg)}
+}
+
+@keyframes sparkle {
+  0%,100% {transform:scale(.7) rotate(0);opacity:.35}
+  50% {transform:scale(1.3) rotate(30deg);opacity:1}
+}
+
+@keyframes pulse {
+  50% {box-shadow:0 0 0 8px rgba(249,115,22,.05)}
+}
+
+@keyframes textGradient {
+  to {background-position:300% center}
+}
+
+/* MOBILE */
+
+@media(max-width:480px) {
+  body {padding:5px}
+
+  .hero-wrapper {
+    min-height: auto;
+    padding: 12px 12px 23px;
+    border-radius: 19px;
+  }
+
+  .user-bar {
+    padding: 7px 9px;
+    margin-bottom: 22px;
+  }
+
+  .user-info {
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .greet-prefix {display:none}
+
+  .badge-class {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .btn-action {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  .hero-content {gap:11px}
+
+  .welcome-pill {
+    font-size: 9px;
+    padding: 6px 12px;
+  }
+
+  h1 {
+    font-size: clamp(25px,7vw,34px);
+  }
+
+  .subject-badge {
+    padding: 9px 14px;
+    font-size: 11px;
+  }
+
+  .hero-desc {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .hero-tags {
+    font-size: 9px;
+    padding: 7px 11px;
+    letter-spacing: .2px;
+  }
+
+  .ring {width:40px;height:40px}
+  .sparkle {font-size:17px}
+}
+
+/* ACCESSIBILITY */
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation:none !important;
+    transition:none !important;
+  }
+
+  .cursor-light {display:none}
+}
+</style>
 </head>
+
 <body>
-  <div class="edu-banner">
-    <div class="bg-pattern"></div>
 
-    <!-- Thanh tài khoản -->
-    <div class="top-bar">
-      <div class="user-profile">
-        <div class="avatar" id="userAvatar">?</div>
-        <div class="user-meta" id="userText">Đang kiểm tra tài khoản...</div>
-      </div>
-      <div id="userBtns"></div>
-    </div>
+<div class="hero-wrapper" id="hero">
 
-    <!-- Nội dung chính -->
-    <div class="hero-body">
-      <div class="hero-text">
-        <div class="kicker">
-          <span class="kicker-dot"></span>
-          CHƯƠNG TRÌNH TIN HỌC TRUNG HỌC CƠ SỞ
-        </div>
-        <h1>KHO HỌC LIỆU SỐ <span>TIN HỌC THCS</span></h1>
-        <p class="subtitle">
-          Không gian học tập trực quan, sinh động giúp học sinh làm chủ kiến thức công nghệ, tư duy thuật toán và kỹ năng số thiết yếu.
-        </p>
-        <div class="edu-chips">
-          <span class="chip chip-blue">📘 SGK Kết nối tri thức</span>
-          <span class="chip chip-green">🎓 Khối lớp 6 – 9</span>
-          <span class="chip chip-purple">⚡ Bài học tương tác</span>
-        </div>
-      </div>
+  <div class="cursor-light" id="cursorLight"></div>
 
-      <!-- Hình minh họa chuẩn giáo dục -->
-      <div class="hero-visual">
-        <svg class="hero-svg" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="160" cy="112" r="92" fill="#E0F2FE" fill-opacity="0.75"/>
-          <circle cx="245" cy="52" r="14" fill="#A7F3D0"/>
-          <circle cx="62" cy="164" r="10" fill="#FDE68A"/>
-          <!-- Laptop học tập -->
-          <rect x="64" y="46" width="192" height="120" rx="14" fill="#0F172A" stroke="#0284C7" stroke-width="4"/>
-          <rect x="76" y="58" width="168" height="96" rx="8" fill="#1E293B"/>
-          <!-- Nút cửa sổ -->
-          <circle cx="88" cy="68" r="3.5" fill="#F87171"/>
-          <circle cx="99" cy="68" r="3.5" fill="#FBBF24"/>
-          <circle cx="110" cy="68" r="3.5" fill="#34D399"/>
-          <!-- Khối giao diện bài học -->
-          <rect x="86" y="80" width="76" height="12" rx="4" fill="#38BDF8"/>
-          <rect x="86" y="98" width="102" height="10" rx="4" fill="#34D399"/>
-          <rect x="86" y="114" width="64" height="10" rx="4" fill="#A78BFA"/>
-          <rect x="86" y="130" width="84" height="10" rx="4" fill="#FBBF24"/>
-          <!-- Biểu đồ mini bên phải màn hình -->
-          <rect x="200" y="116" width="10" height="24" rx="3" fill="#38BDF8"/>
-          <rect x="214" y="102" width="10" height="38" rx="3" fill="#34D399"/>
-          <rect x="228" y="88" width="10" height="52" rx="3" fill="#F472B6"/>
-          <!-- Đế laptop -->
-          <path d="M44 166H276L262 182H58L44 166Z" fill="#CBD5E1" stroke="#64748B" stroke-width="2.5"/>
-          <rect x="136" y="171" width="48" height="4" rx="2" fill="#64748B"/>
-          <!-- Thẻ nổi Code -->
-          <rect x="224" y="20" width="74" height="34" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
-          <text x="237" y="42" fill="#0284C7" font-family="monospace" font-weight="900" font-size="15">&lt;/&gt;</text>
-          <!-- Thẻ nổi A+ / Học tập -->
-          <rect x="24" y="76" width="62" height="34" rx="10" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
-          <text x="36" y="98" fill="#059669" font-family="sans-serif" font-weight="900" font-size="14">10/10</text>
-        </svg>
-      </div>
-    </div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="particles" id="particles">
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
   </div>
 
-  <script>
-    const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
+  <div class="ring"></div>
 
-    function renderBar() {
-      const avatarEl = document.getElementById("userAvatar");
-      const textEl = document.getElementById("userText");
-      const btnEl = document.getElementById("userBtns");
-      let user = null;
+  <span class="sparkle sparkle-1">✧</span>
+  <span class="sparkle sparkle-2">✦</span>
+  <span class="sparkle sparkle-3">✧</span>
 
-      try {
-        user = JSON.parse(localStorage.getItem("hoclieu_user"));
-      } catch (e) {}
+  <!-- ACCOUNT BAR -->
 
-      if (user && user.fullname) {
-        const initial = user.fullname.trim().charAt(0).toUpperCase() || "H";
-        avatarEl.textContent = initial;
-        textEl.innerHTML = `<span class="greet-prefix">Xin chào,</span> <span class="user-name">${user.fullname}</span> <span class="badge-class">Lớp ${user.classname}</span>`;
-        btnEl.innerHTML = `<button class="btn-action" onclick="handleLogout()">Đăng xuất</button>`;
-      } else {
-        avatarEl.textContent = "👤";
-        textEl.innerHTML = `<span class="greet-prefix">Chế độ</span> <span class="user-name">Khách</span>`;
-        btnEl.innerHTML = `<a href="${LOGIN_URL}" target="_blank" class="btn-action btn-login">Đăng nhập</a>`;
-      }
-    }
+  <div class="user-bar" id="userBar">
+    <div class="user-info" id="userText">
+      👋 Đang kiểm tra...
+    </div>
+    <div id="userBtns"></div>
+  </div>
 
-    function handleLogout() {
-      localStorage.removeItem("hoclieu_user");
-      renderBar();
-      window.open(LOGIN_URL, "_blank");
-    }
+  <!-- HERO CONTENT -->
 
-    renderBar();
-  </script>
+  <div class="hero-content">
+
+    <div class="welcome-pill">
+      <span class="dot-coral"></span>
+      CHÀO MỪNG BẠN ĐẾN VỚI
+    </div>
+
+    <h1>KHO HỌC LIỆU SỐ</h1>
+
+    <div class="subject-badge">
+      MÔN TIN HỌC TRUNG HỌC CƠ SỞ
+    </div>
+
+    <p class="hero-desc">
+      Khám phá thế giới công nghệ, học tập sáng tạo và phát triển kỹ năng số
+      qua những bài học trực quan, sinh động.
+    </p>
+
+    <div class="hero-tags">
+      ★ HỌC TẬP – KHÁM PHÁ – SÁNG TẠO ★ &lt;/&gt;
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ACCOUNT SYSTEM */
+
+const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
+
+function renderBar() {
+  const textEl = document.getElementById("userText");
+  const btnEl = document.getElementById("userBtns");
+
+  let user = null;
+
+  try {
+    user = JSON.parse(localStorage.getItem("hoclieu_user"));
+  } catch(e) {}
+
+  textEl.replaceChildren();
+  btnEl.replaceChildren();
+
+  if (user && user.fullname) {
+
+    const name = document.createElement("span");
+    name.className = "user-name";
+    name.append("👋 ");
+
+    const prefix = document.createElement("span");
+    prefix.className = "greet-prefix";
+    prefix.textContent = "Xin chào, ";
+
+    const bold = document.createElement("b");
+    bold.textContent = user.fullname;
+
+    name.append(prefix,bold);
+
+    const badge = document.createElement("span");
+    badge.className = "badge-class";
+    badge.textContent = "Lớp " + (user.classname || "");
+
+    textEl.append(name,badge);
+
+    const logout = document.createElement("button");
+    logout.className = "btn-action";
+    logout.textContent = "Đăng xuất";
+    logout.addEventListener("click",handleLogout);
+
+    btnEl.append(logout);
+
+  } else {
+
+    const name = document.createElement("span");
+    name.className = "user-name";
+
+    const prefix = document.createElement("span");
+    prefix.className = "greet-prefix";
+    prefix.textContent = "Chế độ ";
+
+    const bold = document.createElement("b");
+    bold.textContent = "Khách";
+
+    name.append("👤 ",prefix,bold);
+    textEl.append(name);
+
+    const login = document.createElement("a");
+    login.href = LOGIN_URL;
+    login.target = "_blank";
+    login.rel = "noopener noreferrer";
+    login.className = "btn-action btn-login";
+    login.textContent = "Đăng nhập";
+
+    btnEl.append(login);
+  }
+}
+
+function handleLogout() {
+  localStorage.removeItem("hoclieu_user");
+  renderBar();
+  window.open(LOGIN_URL,"_blank");
+}
+
+/* CURSOR SPOTLIGHT */
+
+const hero = document.getElementById("hero");
+const light = document.getElementById("cursorLight");
+
+const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if(finePointer && !reduceMotion) {
+
+  hero.addEventListener("pointermove", e => {
+    const rect = hero.getBoundingClientRect();
+
+    light.style.left = (e.clientX - rect.left) + "px";
+    light.style.top = (e.clientY - rect.top) + "px";
+    light.style.opacity = ".85";
+  });
+
+  hero.addEventListener("pointerleave", () => {
+    light.style.opacity = "0";
+  });
+}
+
+/* INITIALIZE */
+
+renderBar();
+
+/* UPDATE ACCOUNT WHEN STORAGE CHANGES */
+
+window.addEventListener("storage", e => {
+  if(e.key === "hoclieu_user") renderBar();
+});
+</script>
+
 </body>
 </html>
+```
