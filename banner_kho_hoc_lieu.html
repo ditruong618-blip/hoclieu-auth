@@ -1,858 +1,709 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ecfdf5">
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
-
-:root {
-  --green: #059669;
-  --dark: #064e3b;
-  --mint: #a7f3d0;
-  --white: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Be Vietnam Pro', sans-serif;
-}
-
-html, body {
-  width: 100%;
-  min-height: 100%;
-  background: transparent;
-  overflow-x: hidden;
-}
-
-body {
-  padding: 9px;
-}
-
-.hero-wrapper {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  max-width: 1100px;
-  min-height: 350px;
-  margin: auto;
-  padding: 18px 25px 35px;
-  overflow: hidden;
-
-  border: 1px solid rgba(52,211,153,.55);
-  border-radius: 27px;
-
-  background:
-    radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.95), transparent 40%),
-    radial-gradient(ellipse at 90% 90%, rgba(110,231,183,.55), transparent 45%),
-    linear-gradient(135deg,#ecfdf5,#d1fae5,#a7f3d0);
-
-  box-shadow:
-    0 15px 45px rgba(5,150,105,.13),
-    inset 0 1px 0 rgba(255,255,255,.9);
-
-  animation: entrance .9s cubic-bezier(.2,.8,.2,1) both;
-}
-
-/* Animated border */
-
-.hero-wrapper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  padding: 1.5px;
-  border-radius: inherit;
-
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    rgba(16,185,129,.1) 15%,
-    #34d399 30%,
-    transparent 45%,
-    #6ee7b7 65%,
-    transparent 80%
-  );
-
-  animation: borderRotate 9s linear infinite;
-
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-
-  pointer-events: none;
-}
-
-.hero-wrapper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255,255,255,.2) 48%,
-    transparent 70%
-  );
-  transform: translateX(-100%);
-  animation: backgroundShine 9s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Cursor spotlight */
-
-.cursor-light {
-  position: absolute;
-  z-index: 0;
-  width: 350px;
-  height: 350px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255,255,255,.5),
-    rgba(52,211,153,.12) 40%,
-    transparent 70%
-  );
-  transform: translate(-50%,-50%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .3s;
-}
-
-/* BACKGROUND ORBS */
-
-.orb {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(2px);
-  pointer-events: none;
-}
-
-.orb-1 {
-  width: 190px;
-  height: 190px;
-  top: -70px;
-  left: -55px;
-  background: rgba(255,255,255,.6);
-  animation: orbFloat 12s ease-in-out infinite alternate;
-}
-
-.orb-2 {
-  width: 150px;
-  height: 150px;
-  right: -40px;
-  bottom: -55px;
-  background: rgba(52,211,153,.22);
-  animation: orbFloat 10s ease-in-out infinite alternate-reverse;
-}
-
-.orb-3 {
-  width: 80px;
-  height: 80px;
-  right: 15%;
-  top: 15%;
-  background: rgba(255,255,255,.4);
-  animation: orbFloat 8s ease-in-out infinite alternate;
-}
-
-/* DECORATIVE PARTICLES */
-
-.particles {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.particle {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(5,150,105,.4);
-  box-shadow: 0 0 12px rgba(16,185,129,.4);
-  animation: particleMove var(--duration) ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-
-.particle:nth-child(1) {left:12%;top:30%;--duration:6s;--delay:0s}
-.particle:nth-child(2) {left:25%;top:75%;--duration:8s;--delay:1s}
-.particle:nth-child(3) {left:80%;top:25%;--duration:7s;--delay:2s}
-.particle:nth-child(4) {left:90%;top:65%;--duration:9s;--delay:.5s}
-.particle:nth-child(5) {left:70%;top:85%;--duration:6s;--delay:1.5s}
-.particle:nth-child(6) {left:45%;top:15%;--duration:8s;--delay:2.5s}
-.particle:nth-child(7) {left:5%;top:60%;--duration:7s;--delay:1s}
-.particle:nth-child(8) {left:60%;top:35%;--duration:9s;--delay:3s}
-.particle:nth-child(9) {left:35%;top:90%;--duration:7s;--delay:2s}
-.particle:nth-child(10) {left:95%;top:15%;--duration:8s;--delay:1s}
-
-/* FLOATING DECORATIONS */
-
-.ring {
-  position: absolute;
-  width: 65px;
-  height: 65px;
-  border: 1.5px solid rgba(5,150,105,.2);
-  border-radius: 50%;
-  top: 45%;
-  left: 7%;
-  animation: ringRotate 12s linear infinite;
-  pointer-events: none;
-}
-
-.ring::before {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #34d399;
-  top: -5px;
-  left: 25px;
-  box-shadow: 0 0 12px #34d399;
-}
-
-.sparkle {
-  position: absolute;
-  color: rgba(5,150,105,.45);
-  font-size: 23px;
-  animation: sparkle 4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.sparkle-1 {top:25%;right:9%}
-.sparkle-2 {bottom:20%;left:15%;animation-delay:1s}
-.sparkle-3 {top:65%;right:13%;animation-delay:2s}
-
-/* ACCOUNT BAR */
-
-.user-bar {
-  position: relative;
-  z-index: 3;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-
-  padding: 10px 14px;
-  margin-bottom: 28px;
-
-  background: rgba(255,255,255,.7);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-
-  border: 1px solid rgba(255,255,255,.85);
-  border-radius: 14px;
-
-  box-shadow: 0 5px 18px rgba(6,95,70,.07);
-
-  animation: slideDown .8s .1s both;
-  transition: .3s ease;
-}
-
-.user-bar:hover {
-  transform: translateY(-3px);
-  background: rgba(255,255,255,.9);
-  box-shadow: 0 10px 25px rgba(6,95,70,.12);
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #064e3b;
-  font-size: 13px;
-  font-weight: 600;
-  min-width: 0;
-  flex: 1;
-}
-
-.user-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.badge-class {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: 7px;
-  color: #0369a1;
-  background: #e0f2fe;
-  border: 1px solid #bae6fd;
-  font-size: 11px;
-  font-weight: 800;
-  transition: .3s;
-}
-
-.badge-class:hover {
-  transform: translateY(-2px) scale(1.06);
-  background: #bae6fd;
-}
-
-#userBtns {
-  flex-shrink: 0;
-}
-
-.btn-action {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-
-  padding: 7px 14px;
-  border-radius: 9px;
-
-  background: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #b91c1c;
-
-  font-size: 11px;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-
-  transition: .3s cubic-bezier(.2,.8,.2,1);
-}
-
-.btn-action::before {
-  content: "";
-  position: absolute;
-  width: 50%;
-  height: 200%;
-  left: -100%;
-  top: -50%;
-  background: rgba(255,255,255,.4);
-  transform: rotate(25deg);
-  transition: left .5s;
-}
-
-.btn-action:hover::before {
-  left: 150%;
-}
-
-.btn-action:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 7px 16px rgba(0,0,0,.1);
-  background: #dc2626;
-  color: white;
-}
-
-.btn-login {
-  background: linear-gradient(135deg,#dbeafe,#bfdbfe);
-  color: #1d4ed8;
-  border-color: #93c5fd;
-}
-
-.btn-login:hover {
-  background: linear-gradient(135deg,#2563eb,#1d4ed8);
-  color: white;
-}
-
-/* HERO CONTENT */
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 13px;
-}
-
-/* WELCOME PILL */
-
-.welcome-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-
-  padding: 7px 17px;
-  border-radius: 999px;
-
-  background: rgba(255,255,255,.8);
-  border: 1px solid rgba(110,231,183,.8);
-
-  color: #065f46;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-
-  box-shadow: 0 4px 15px rgba(6,95,70,.07);
-
-  animation: reveal .8s .2s both;
-  transition: .3s;
-}
-
-.welcome-pill:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 9px 20px rgba(6,95,70,.13);
-}
-
-.dot-coral {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f97316;
-  box-shadow: 0 0 0 4px rgba(249,115,22,.12);
-  animation: pulse 2s infinite;
-}
-
-/* TITLE */
-
-h1 {
-  font-size: clamp(28px,5vw,47px);
-  font-weight: 900;
-  line-height: 1.3;
-  letter-spacing: .5px;
-
-  background: linear-gradient(
-    100deg,
-    #064e3b,
-    #059669,
-    #10b981,
-    #047857,
-    #064e3b
-  );
-
-  background-size: 300% auto;
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  filter: drop-shadow(0 3px 2px rgba(6,95,70,.1));
-
-  animation:
-    reveal .9s .3s both,
-    textGradient 8s linear infinite;
-
-  transition: transform .4s;
-}
-
-h1:hover {
-  transform: scale(1.04);
-}
-
-/* SUBJECT BADGE */
-
-.subject-badge {
-  position: relative;
-  overflow: hidden;
-
-  padding: 10px 24px;
-  border-radius: 11px;
-
-  color: white;
-  background: linear-gradient(110deg,#059669,#047857,#065f46);
-  background-size: 200% auto;
-
-  font-size: clamp(12px,2vw,16px);
-  font-weight: 800;
-  letter-spacing: .5px;
-
-  box-shadow:
-    0 6px 18px rgba(5,150,105,.22),
-    inset 0 1px 0 rgba(255,255,255,.2);
-
-  animation: reveal .9s .4s both;
-
-  transition: .35s cubic-bezier(.2,.8,.2,1);
-}
-
-.subject-badge::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -100%;
-  width: 50%;
-  height: 200%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255,255,255,.4),
-    transparent
-  );
-  transform: skewX(-25deg);
-  transition: left .7s;
-}
-
-.subject-badge:hover {
-  transform: translateY(-5px) scale(1.04);
-  box-shadow: 0 12px 25px rgba(5,150,105,.3);
-}
-
-.subject-badge:hover::after {
-  left: 150%;
-}
-
-/* DESCRIPTION */
-
-.hero-desc {
-  max-width: 680px;
-  margin-top: 2px;
-
-  color: #065f46;
-  font-size: clamp(12.5px,1.8vw,15px);
-  font-weight: 500;
-  line-height: 1.85;
-
-  animation: reveal .9s .5s both;
-}
-
-/* TAG */
-
-.hero-tags {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 9px 19px;
-  margin-top: 5px;
-
-  color: #047857;
-  background: rgba(255,255,255,.7);
-
-  border: 1px solid rgba(16,185,129,.3);
-  border-radius: 999px;
-
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .6px;
-
-  box-shadow: 0 4px 12px rgba(6,95,70,.05);
-
-  animation: reveal .9s .6s both;
-
-  transition: .35s;
-}
-
-.hero-tags:hover {
-  transform: translateY(-4px);
-  background: white;
-  border-color: #34d399;
-  box-shadow: 0 9px 22px rgba(16,185,129,.16);
-}
-
-/* KEYFRAMES */
-
-@keyframes entrance {
-  from {opacity:0;transform:translateY(20px) scale(.98)}
-  to {opacity:1;transform:translateY(0) scale(1)}
-}
-
-@keyframes reveal {
-  from {opacity:0;transform:translateY(22px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-@keyframes slideDown {
-  from {opacity:0;transform:translateY(-15px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-@keyframes borderRotate {
-  to {transform:rotate(360deg)}
-}
-
-@keyframes backgroundShine {
-  0%,65% {transform:translateX(-100%)}
-  100% {transform:translateX(100%)}
-}
-
-@keyframes orbFloat {
-  0% {transform:translate(0,0) scale(1)}
-  50% {transform:translate(35px,-20px) scale(1.12)}
-  100% {transform:translate(-15px,25px) scale(.95)}
-}
-
-@keyframes particleMove {
-  from {transform:translate(0,0);opacity:.2}
-  to {transform:translate(25px,-35px);opacity:.9}
-}
-
-@keyframes ringRotate {
-  to {transform:rotate(360deg)}
-}
-
-@keyframes sparkle {
-  0%,100% {transform:scale(.7) rotate(0);opacity:.35}
-  50% {transform:scale(1.3) rotate(30deg);opacity:1}
-}
-
-@keyframes pulse {
-  50% {box-shadow:0 0 0 8px rgba(249,115,22,.05)}
-}
-
-@keyframes textGradient {
-  to {background-position:300% center}
-}
-
-/* MOBILE */
-
-@media(max-width:480px) {
-  body {padding:5px}
-
-  .hero-wrapper {
-    min-height: auto;
-    padding: 12px 12px 23px;
-    border-radius: 19px;
-  }
-
-  .user-bar {
-    padding: 7px 9px;
-    margin-bottom: 22px;
-  }
-
-  .user-info {
-    font-size: 11px;
-    gap: 5px;
-  }
-
-  .greet-prefix {display:none}
-
-  .badge-class {
-    font-size: 10px;
-    padding: 3px 6px;
-  }
-
-  .btn-action {
-    padding: 6px 9px;
-    font-size: 10px;
-  }
-
-  .hero-content {gap:11px}
-
-  .welcome-pill {
-    font-size: 9px;
-    padding: 6px 12px;
-  }
-
-  h1 {
-    font-size: clamp(25px,7vw,34px);
-  }
-
-  .subject-badge {
-    padding: 9px 14px;
-    font-size: 11px;
-  }
-
-  .hero-desc {
-    font-size: 12px;
-    line-height: 1.7;
-  }
-
-  .hero-tags {
-    font-size: 9px;
-    padding: 7px 11px;
-    letter-spacing: .2px;
-  }
-
-  .ring {width:40px;height:40px}
-  .sparkle {font-size:17px}
-}
-
-/* ACCESSIBILITY */
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation:none !important;
-    transition:none !important;
-  }
-
-  .cursor-light {display:none}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fafc">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --c6: #10b981;
+      --c7: #0ea5e9;
+      --c8: #0f172a;
+      --c9: #f97316;
+      --text: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', sans-serif; }
+    html, body { width: 100%; min-height: 100%; background: transparent; overflow-x: hidden; }
+    body { padding: 8px; }
+
+    /* KHUNG BANNER CHÍNH */
+    .hero-wrapper {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      padding: 18px 24px 36px;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background:
+        radial-gradient(ellipse at 10% 10%, rgba(16, 185, 129, 0.13), transparent 42%),
+        radial-gradient(ellipse at 90% 10%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(ellipse at 90% 95%, rgba(249, 115, 22, 0.12), transparent 42%),
+        radial-gradient(ellipse at 10% 95%, rgba(30, 58, 138, 0.09), transparent 42%),
+        linear-gradient(135deg, #ffffff, #f8fafc 55%, #f0f9ff);
+      box-shadow: 0 15px 45px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .hero-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 2px;
+      border-radius: inherit;
+      background: linear-gradient(100deg, var(--c6), var(--c7), var(--c8), var(--c9), var(--c6));
+      background-size: 300% 100%;
+      animation: borderFlow 9s linear infinite;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Phần tử tham gia vật lý */
+    .phys-el {
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Ánh sáng theo chuột */
+    .cursor-light {
+      position: absolute;
+      z-index: 1;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.72), rgba(14, 165, 233, 0.08) 45%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Hiệu ứng sóng chạm cho màn hình cảm ứng */
+    .touch-ripple {
+      position: absolute;
+      z-index: 1;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(14, 165, 233, 0.55);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      animation: rippleOut 0.65s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      to { transform: translate(-50%, -50%) scale(6.5); opacity: 0; }
+    }
+
+    /* TRANG TRÍ NỀN */
+    .orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(22px); pointer-events: none; opacity: 0.55; }
+    .orb-6 { width: 170px; height: 170px; top: -60px; left: -45px; background: rgba(16, 185, 129, 0.25); }
+    .orb-7 { width: 180px; height: 180px; top: -55px; right: -45px; background: rgba(14, 165, 233, 0.22); }
+    .orb-8 { width: 160px; height: 160px; bottom: -70px; left: 12%; background: rgba(15, 23, 42, 0.12); }
+    .orb-9 { width: 180px; height: 180px; bottom: -65px; right: 5%; background: rgba(249, 115, 22, 0.19); }
+
+    .ring {
+      position: absolute;
+      top: 42%;
+      left: 5.5%;
+      width: 52px;
+      height: 52px;
+      border: 1.5px solid rgba(16, 185, 129, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 20px;
+      width: 8px;
+      height: 8px;
+      background: var(--c7);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--c7);
+    }
+
+    .sparkle { position: absolute; z-index: 1; color: var(--sc); font-size: 21px; pointer-events: none; }
+    .sparkle-1 { --sc: var(--c7); top: 24%; right: 8%; }
+    .sparkle-2 { --sc: var(--c9); bottom: 18%; left: 13%; }
+    .sparkle-3 { --sc: var(--c6); top: 64%; right: 12%; }
+
+    /* THANH TÀI KHOẢN (GIỮ CỐ ĐỊNH ĐỂ DỄ THAO TÁC) */
+    .user-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 26px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--c8);
+      font-size: 13.5px;
+      font-weight: 600;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-name-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* HIỆU ỨNG TÊN NGƯỜI DÙNG RUNG & RẠN NỨT KHI HOVER */
+    .crack-name {
+      position: relative;
+      display: inline-block;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+      transform-origin: center center;
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+    .crack-name.is-cracking { transition: none; }
+
+    .crack-overlay {
+      position: absolute;
+      inset: -2px -3px;
+      width: calc(100% + 6px);
+      height: calc(100% + 4px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      overflow: visible;
+    }
+    .crack-overlay path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+    .crack-overlay .crack-glow { stroke: rgba(255, 255, 255, 0.92); stroke-width: 2.2; }
+    .crack-overlay .crack-core { stroke: rgba(15, 23, 42, 0.85); stroke-width: 1.1; }
+
+    .badge-class {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 7px;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #userBtns { flex-shrink: 0; }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 9px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, transform 0.2s;
+    }
+    .btn-action:hover { background: #e11d48; color: #ffffff; border-color: #e11d48; transform: translateY(-1px); }
+
+    .btn-login { background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-login:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-color: #2563eb; }
+
+    /* NỘI DUNG CHÍNH */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 13px;
+    }
+
+    .welcome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e2e8f0;
+      color: var(--c8);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      user-select: none;
+    }
+
+    .dots-4 { display: inline-flex; gap: 4px; }
+    .dots-4 span { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    h1 {
+      font-size: clamp(26px, 4.8vw, 45px);
+      font-weight: 900;
+      line-height: 1.28;
+      letter-spacing: 0.4px;
+      background: linear-gradient(100deg, var(--c6), var(--c7), var(--c8), var(--c9), var(--c6));
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.08));
+      animation: titleGradient 9s linear infinite;
+      user-select: none;
+    }
+
+    .subject-badge {
+      padding: 10px 23px;
+      border-radius: 11px;
+      color: #ffffff;
+      background: linear-gradient(110deg, #0f172a, #1e3a8a, #0369a1);
+      border-bottom: 3px solid var(--c9);
+      font-size: clamp(12px, 2vw, 15px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.17);
+      user-select: none;
+    }
+
+    .hero-desc {
+      max-width: 670px;
+      color: var(--text);
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 500;
+      line-height: 1.75;
+    }
+
+    .grade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 5px;
+    }
+
+    .g-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .g6 { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .g7 { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .g8 { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .g9 { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+
+    @keyframes borderFlow { to { background-position: 300% 50%; } }
+    @keyframes titleGradient { to { background-position: 300% center; } }
+
+    /* MOBILE */
+    @media (max-width: 520px) {
+      body { padding: 4px; }
+      .hero-wrapper { padding: 12px 12px 22px; border-radius: 19px; }
+      .user-bar { padding: 7px 10px; margin-bottom: 18px; }
+      .user-info { font-size: 12px; gap: 5px; }
+      .greet-prefix { display: none; }
+      .badge-class { font-size: 10px; padding: 3px 7px; }
+      .btn-action { padding: 6px 9px; font-size: 10.5px; }
+      .welcome-pill { font-size: 9.5px; padding: 6px 11px; }
+      h1 { font-size: clamp(24px, 7vw, 34px); }
+      .subject-badge { padding: 9px 14px; font-size: 11px; }
+      .hero-desc { font-size: 12px; line-height: 1.65; }
+      .g-pill { font-size: 10px; padding: 5px 9px; }
+      .ring { width: 34px; height: 34px; }
+      .sparkle { font-size: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .cursor-light { display: none; }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="hero-wrapper" id="hero">
+    <div class="cursor-light" id="cursorLight"></div>
+    <div class="orb orb-6"></div>
+    <div class="orb orb-7"></div>
+    <div class="orb orb-8"></div>
+    <div class="orb orb-9"></div>
 
-<div class="hero-wrapper" id="hero">
+    <div class="ring phys-el" data-radius="90" data-power="1.3"></div>
+    <span class="sparkle sparkle-1 phys-el" data-radius="85" data-power="1.4">✧</span>
+    <span class="sparkle sparkle-2 phys-el" data-radius="85" data-power="1.4">✦</span>
+    <span class="sparkle sparkle-3 phys-el" data-radius="85" data-power="1.4">✧</span>
 
-  <div class="cursor-light" id="cursorLight"></div>
+    <!-- THANH TÀI KHOẢN -->
+    <div class="user-bar" id="userBar">
+      <div class="user-info" id="userText">👋 Đang kiểm tra...</div>
+      <div id="userBtns"></div>
+    </div>
 
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+    <!-- NỘI DUNG CHÍNH (MỖI PHẦN TỬ CÓ VẬT LÝ ĐỘC LẬP) -->
+    <div class="hero-content">
+      <div class="welcome-pill phys-el" data-radius="95" data-power="1.0">
+        <span class="dots-4">
+          <span style="background:#10b981"></span>
+          <span style="background:#0ea5e9"></span>
+          <span style="background:#0f172a"></span>
+          <span style="background:#f97316"></span>
+        </span>
+        CHÀO MỪNG BẠN ĐẾN VỚI
+      </div>
 
-  <div class="particles" id="particles">
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
-    <span class="particle"></span>
+      <h1 class="phys-el" data-radius="115" data-power="0.85">KHO HỌC LIỆU SỐ</h1>
+
+      <div class="subject-badge phys-el" data-radius="105" data-power="0.95">
+        MÔN TIN HỌC TRUNG HỌC CƠ SỞ
+      </div>
+
+      <p class="hero-desc phys-el" data-radius="110" data-power="0.7">
+        Khám phá thế giới công nghệ, học tập sáng tạo và phát triển kỹ năng số qua những bài học trực quan, sinh động theo chương trình SGK Kết nối tri thức.
+      </p>
+
+      <div class="grade-pills">
+        <span class="g-pill g6 phys-el" data-radius="85" data-power="1.15">● Tin học 6</span>
+        <span class="g-pill g7 phys-el" data-radius="85" data-power="1.15">● Tin học 7</span>
+        <span class="g-pill g8 phys-el" data-radius="85" data-power="1.15">● Tin học 8</span>
+        <span class="g-pill g9 phys-el" data-radius="85" data-power="1.15">● Tin học 9</span>
+      </div>
+    </div>
   </div>
 
-  <div class="ring"></div>
+  <script>
+    const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
 
-  <span class="sparkle sparkle-1">✧</span>
-  <span class="sparkle sparkle-2">✦</span>
-  <span class="sparkle sparkle-3">✧</span>
+    /* =================================
+       1. HIỆU ỨNG RUNG & RẠN NỨT TÊN NGƯỜI DÙNG
+    ================================= */
+    function attachCrackShake(el) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "crack-overlay");
+      svg.setAttribute("viewBox", "0 0 120 30");
+      svg.setAttribute("preserveAspectRatio", "none");
 
-  <!-- ACCOUNT BAR -->
+      const paths = [
+        "M 18 2 L 28 11 L 24 19 L 34 28",
+        "M 62 1 L 55 12 L 66 17 L 58 29",
+        "M 95 3 L 88 14 L 98 22 L 91 28",
+        "M 28 11 L 41 14",
+        "M 55 12 L 45 10"
+      ];
 
-  <div class="user-bar" id="userBar">
-    <div class="user-info" id="userText">
-      👋 Đang kiểm tra...
-    </div>
-    <div id="userBtns"></div>
-  </div>
+      paths.forEach(d => {
+        const glow = document.createElementNS(svgNS, "path");
+        glow.setAttribute("d", d);
+        glow.setAttribute("class", "crack-glow");
+        const core = document.createElementNS(svgNS, "path");
+        core.setAttribute("d", d);
+        core.setAttribute("class", "crack-core");
+        svg.append(glow, core);
+      });
+      el.appendChild(svg);
 
-  <!-- HERO CONTENT -->
+      let rafId = null, startTime = 0, lastTick = 0;
 
-  <div class="hero-content">
+      function step(now) {
+        const elapsed = (now - startTime) / 1000;
+        const intensity = Math.min(elapsed / 3.5, 1);
+        const interval = 55 - intensity * 39;
 
-    <div class="welcome-pill">
-      <span class="dot-coral"></span>
-      CHÀO MỪNG BẠN ĐẾN VỚI
-    </div>
+        if (now - lastTick >= interval) {
+          lastTick = now;
+          const amp = 0.7 + intensity * 3.4;
+          const rot = 0.4 + intensity * 2.2;
+          const dx = (Math.random() * 2 - 1) * amp;
+          const dy = (Math.random() * 2 - 1) * (amp * 0.75);
+          const dr = (Math.random() * 2 - 1) * rot;
+          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${dr.toFixed(2)}deg)`;
+        }
 
-    <h1>KHO HỌC LIỆU SỐ</h1>
+        svg.style.opacity = (0.28 + intensity * 0.72).toFixed(2);
+        const offset = Math.max(0, 120 - (35 + intensity * 85));
+        svg.querySelectorAll("path").forEach(p => { p.style.strokeDashoffset = offset.toFixed(1); });
+        rafId = requestAnimationFrame(step);
+      }
 
-    <div class="subject-badge">
-      MÔN TIN HỌC TRUNG HỌC CƠ SỞ
-    </div>
+      el.addEventListener("mouseenter", () => {
+        startTime = performance.now();
+        lastTick = 0;
+        el.classList.add("is-cracking");
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(step);
+      });
 
-    <p class="hero-desc">
-      Khám phá thế giới công nghệ, học tập sáng tạo và phát triển kỹ năng số
-      qua những bài học trực quan, sinh động.
-    </p>
+      el.addEventListener("mouseleave", () => {
+        cancelAnimationFrame(rafId);
+        el.classList.remove("is-cracking");
+        el.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
+        svg.style.opacity = "0";
+        svg.querySelectorAll("path").forEach(p => { p.style.strokeDashoffset = "120"; });
+      });
+    }
 
-    <div class="hero-tags">
-      ★ HỌC TẬP – KHÁM PHÁ – SÁNG TẠO ★ &lt;/&gt;
-    </div>
+    /* =================================
+       2. HỆ THỐNG TÀI KHOẢN
+    ================================= */
+    function renderBar() {
+      const textEl = document.getElementById("userText");
+      const btnEl = document.getElementById("userBtns");
+      let user = null;
 
-  </div>
-</div>
+      try { user = JSON.parse(localStorage.getItem("hoclieu_user")); } catch (e) {}
 
-<script>
-/* ACCOUNT SYSTEM */
+      textEl.replaceChildren();
+      btnEl.replaceChildren();
 
-const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
+      if (user && user.fullname) {
+        const wrap = document.createElement("span");
+        wrap.className = "user-name-wrap";
+        wrap.append("👋 ");
 
-function renderBar() {
-  const textEl = document.getElementById("userText");
-  const btnEl = document.getElementById("userBtns");
+        const prefix = document.createElement("span");
+        prefix.className = "greet-prefix";
+        prefix.textContent = "Xin chào,";
 
-  let user = null;
+        const nameEl = document.createElement("span");
+        nameEl.className = "crack-name";
+        nameEl.textContent = user.fullname;
+        attachCrackShake(nameEl);
 
-  try {
-    user = JSON.parse(localStorage.getItem("hoclieu_user"));
-  } catch(e) {}
+        wrap.append(prefix, nameEl);
 
-  textEl.replaceChildren();
-  btnEl.replaceChildren();
+        const badge = document.createElement("span");
+        badge.className = "badge-class";
+        badge.textContent = "Lớp " + (user.classname || "");
 
-  if (user && user.fullname) {
+        textEl.append(wrap, badge);
 
-    const name = document.createElement("span");
-    name.className = "user-name";
-    name.append("👋 ");
+        const logout = document.createElement("button");
+        logout.className = "btn-action";
+        logout.textContent = "Đăng xuất";
+        logout.addEventListener("click", handleLogout);
+        btnEl.append(logout);
+      } else {
+        const wrap = document.createElement("span");
+        wrap.className = "user-name-wrap";
+        const prefix = document.createElement("span");
+        prefix.className = "greet-prefix";
+        prefix.textContent = "Chế độ";
 
-    const prefix = document.createElement("span");
-    prefix.className = "greet-prefix";
-    prefix.textContent = "Xin chào, ";
+        const guestEl = document.createElement("span");
+        guestEl.className = "crack-name";
+        guestEl.textContent = "Khách";
+        attachCrackShake(guestEl);
 
-    const bold = document.createElement("b");
-    bold.textContent = user.fullname;
+        wrap.append("👤 ", prefix, guestEl);
+        textEl.append(wrap);
 
-    name.append(prefix,bold);
+        const login = document.createElement("a");
+        login.href = LOGIN_URL;
+        login.target = "_blank";
+        login.rel = "noopener noreferrer";
+        login.className = "btn-action btn-login";
+        login.textContent = "Đăng nhập";
+        btnEl.append(login);
+      }
+    }
 
-    const badge = document.createElement("span");
-    badge.className = "badge-class";
-    badge.textContent = "Lớp " + (user.classname || "");
+    function handleLogout() {
+      localStorage.removeItem("hoclieu_user");
+      renderBar();
+      window.open(LOGIN_URL, "_blank");
+    }
 
-    textEl.append(name,badge);
+    /* =================================
+       3. VẬT LÝ VA CHẠM – PHÂN TÁN – LƠ LỬNG – HỒI VỊ (3 GIÂY)
+    ================================= */
+    const hero = document.getElementById("hero");
+    const light = document.getElementById("cursorLight");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const logout = document.createElement("button");
-    logout.className = "btn-action";
-    logout.textContent = "Đăng xuất";
-    logout.addEventListener("click",handleLogout);
+    if (!reduceMotion) {
+      const RETURN_DELAY = 3000; // Hồi vị sau 3 giây
+      const HIT_COOLDOWN = 420;  // Tránh va chạm lặp liên tục trong 1 cú lướt
+      const MAX_X = 115;
+      const MAX_Y = 65;
 
-    btnEl.append(logout);
+      const items = Array.from(document.querySelectorAll(".phys-el")).map((el, i) => ({
+        el,
+        radius: parseFloat(el.dataset.radius || "90"),
+        power: parseFloat(el.dataset.power || "1"),
+        // Trạng thái vật lý hiện tại (so với vị trí gốc 0,0)
+        x: 0, y: 0, rot: 0, scale: 1,
+        vx: 0, vy: 0, vRot: 0,
+        state: "idle", // idle | scattered | returning
+        impactTime: 0,
+        lastHit: 0,
+        // Tham số lơ lửng không đồng bộ
+        phase: i * 1.37 + Math.random() * 2,
+        speed: 0.0012 + (i % 4) * 0.00025,
+        floatAmp: 2.2 + (i % 3) * 0.9,
+        driftPhase: Math.random() * Math.PI * 2
+      }));
 
-  } else {
+      // Kích hoạt đẩy các phần tử trong vùng ảnh hưởng tại tọa độ (clientX, clientY)
+      function applyImpulse(clientX, clientY, radiusScale = 1) {
+        const now = performance.now();
 
-    const name = document.createElement("span");
-    name.className = "user-name";
+        items.forEach(item => {
+          if (now - item.lastHit < HIT_COOLDOWN) return;
 
-    const prefix = document.createElement("span");
-    prefix.className = "greet-prefix";
-    prefix.textContent = "Chế độ ";
+          const rect = item.el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
 
-    const bold = document.createElement("b");
-    bold.textContent = "Khách";
+          // Khoảng cách từ con trỏ đến cạnh gần nhất của phần tử
+          const nearX = Math.max(rect.left, Math.min(clientX, rect.right));
+          const nearY = Math.max(rect.top, Math.min(clientY, rect.bottom));
+          const dist = Math.hypot(clientX - nearX, clientY - nearY);
+          const triggerRadius = (item.radius * 0.55) * radiusScale;
 
-    name.append("👤 ",prefix,bold);
-    textEl.append(name);
+          if (dist < triggerRadius) {
+            let angle = Math.atan2(cy - clientY, cx - clientX);
+            // Thêm độ lệch góc tự nhiên
+            angle += (Math.random() - 0.5) * 0.9;
 
-    const login = document.createElement("a");
-    login.href = LOGIN_URL;
-    login.target = "_blank";
-    login.rel = "noopener noreferrer";
-    login.className = "btn-action btn-login";
-    login.textContent = "Đăng nhập";
+            const force = (5.5 + Math.random() * 4.5) * item.power;
+            item.vx = Math.cos(angle) * force;
+            item.vy = Math.sin(angle) * force * 0.85;
+            item.vRot = (Math.random() - 0.5) * 3.8 * item.power;
+            item.scale = 1 + (Math.random() * 0.06 - 0.02);
 
-    btnEl.append(login);
-  }
-}
+            item.state = "scattered";
+            item.impactTime = now;
+            item.lastHit = now;
+          }
+        });
+      }
 
-function handleLogout() {
-  localStorage.removeItem("hoclieu_user");
-  renderBar();
-  window.open(LOGIN_URL,"_blank");
-}
+      // Di chuột trên máy tính
+      hero.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        const rect = hero.getBoundingClientRect();
+        light.style.left = (e.clientX - rect.left) + "px";
+        light.style.top = (e.clientY - rect.top) + "px";
+        light.style.opacity = "0.85";
+        applyImpulse(e.clientX, e.clientY, 1);
+      });
 
-/* CURSOR SPOTLIGHT */
+      hero.addEventListener("pointerleave", () => {
+        light.style.opacity = "0";
+      });
 
-const hero = document.getElementById("hero");
-const light = document.getElementById("cursorLight");
+      // Tương tác thay thế trên màn hình cảm ứng (chạm để tạo sóng đẩy)
+      hero.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse") return;
+        const rect = hero.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        ripple.className = "touch-ripple";
+        ripple.style.left = (e.clientX - rect.left) + "px";
+        ripple.style.top = (e.clientY - rect.top) + "px";
+        hero.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
 
-const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        applyImpulse(e.clientX, e.clientY, 1.55);
+      });
 
-if(finePointer && !reduceMotion) {
+      // Vòng lặp vật lý duy nhất 60fps
+      function tick(now) {
+        items.forEach(item => {
+          const idleX = Math.cos(now * item.speed + item.phase) * (item.floatAmp * 0.7);
+          const idleY = Math.sin(now * item.speed * 1.15 + item.phase) * item.floatAmp;
+          const idleRot = Math.sin(now * item.speed * 0.8 + item.phase) * 0.7;
 
-  hero.addEventListener("pointermove", e => {
-    const rect = hero.getBoundingClientRect();
+          if (item.state === "idle") {
+            item.x = idleX;
+            item.y = idleY;
+            item.rot = idleRot;
+            item.scale = 1;
+          } else if (item.state === "scattered") {
+            const elapsed = now - item.impactTime;
 
-    light.style.left = (e.clientX - rect.left) + "px";
-    light.style.top = (e.clientY - rect.top) + "px";
-    light.style.opacity = ".85";
-  });
+            // Giảm tốc dần rồi lơ lửng tự do trong không gian
+            item.vx *= 0.935;
+            item.vy *= 0.935;
+            item.vRot *= 0.945;
 
-  hero.addEventListener("pointerleave", () => {
-    light.style.opacity = "0";
-  });
-}
+            const driftX = Math.sin(now * 0.0022 + item.driftPhase) * 0.32;
+            const driftY = Math.cos(now * 0.0019 + item.driftPhase) * 0.32;
 
-/* INITIALIZE */
+            item.x = Math.max(-MAX_X, Math.min(MAX_X, item.x + item.vx + driftX));
+            item.y = Math.max(-MAX_Y, Math.min(MAX_Y, item.y + item.vy + driftY));
+            item.rot = Math.max(-22, Math.min(22, item.rot + item.vRot + Math.sin(now * 0.002 + item.phase) * 0.08));
 
-renderBar();
+            // Đủ 3 giây -> chuyển sang trạng thái hồi vị
+            if (elapsed >= RETURN_DELAY) {
+              item.state = "returning";
+            }
+          } else if (item.state === "returning") {
+            // Lực hút mượt kéo về đúng vị trí ban đầu
+            item.x += (idleX - item.x) * 0.085;
+            item.y += (idleY - item.y) * 0.085;
+            item.rot += (idleRot - item.rot) * 0.085;
+            item.scale += (1 - item.scale) * 0.1;
 
-/* UPDATE ACCOUNT WHEN STORAGE CHANGES */
+            if (
+              Math.hypot(item.x - idleX, item.y - idleY) < 0.35 &&
+              Math.abs(item.rot - idleRot) < 0.15
+            ) {
+              item.x = idleX;
+              item.y = idleY;
+              item.rot = idleRot;
+              item.scale = 1;
+              item.state = "idle";
+            }
+          }
 
-window.addEventListener("storage", e => {
-  if(e.key === "hoclieu_user") renderBar();
-});
-</script>
+          item.el.style.transform =
+            `translate3d(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px, 0) rotate(${item.rot.toFixed(2)}deg) scale(${item.scale.toFixed(3)})`;
+        });
 
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    renderBar();
+    window.addEventListener("storage", e => {
+      if (e.key === "hoclieu_user") renderBar();
+    });
+  </script>
 </body>
 </html>
