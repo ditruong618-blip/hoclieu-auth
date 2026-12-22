@@ -637,7 +637,16 @@
         const result = await res.json();
 
         if (result.status === "success") {
-          localStorage.setItem("hoclieu_user", JSON.stringify(result.user));
+          const rawUser = result.user || {};
+          const userToSave = {
+            ...rawUser,
+            username: rawUser.username || username,
+            fullname: rawUser.fullname || fullname || "",
+            classname: rawUser.classname || classname || "",
+            avatar: rawUser.avatar || "bot-1",
+            token: rawUser.token || result.token || ""
+          };
+          localStorage.setItem("hoclieu_user", JSON.stringify(userToSave));
           showMsg("Thành công! Đang chuyển vào Kho học liệu...", "success");
           checkSavedUser();
           setTimeout(() => goCatalog(), 600);
@@ -656,6 +665,16 @@
     }
 
     function logout() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("hoclieu_user"));
+        if (saved && saved.token) {
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "logout", token: saved.token })
+          }).catch(() => {});
+        }
+      } catch (e) {}
       localStorage.removeItem("hoclieu_user");
       document.getElementById("loggedSection").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");

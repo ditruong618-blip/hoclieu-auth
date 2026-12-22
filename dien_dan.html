@@ -3,318 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
-    body { background: #f8fafc; color: #0f172a; padding: 12px; }
-    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-
-    /* Thanh tài khoản đồng bộ */
-    .user-bar {
-      background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 14px;
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.07); font-size: 13.5px;
-    }
-    .user-info { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
-    .badge-class { background: #e0f2fe; color: #0369a1; padding: 3px 9px; border-radius: 7px; font-weight: 800; font-size: 11.5px; white-space: nowrap; }
-    .btn-sm {
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-      text-decoration: none; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; white-space: nowrap;
-    }
-    .btn-sm:hover { background: #e11d48; color: #fff; }
-    .btn-login { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-    .btn-login:hover { background: #2563eb; color: #fff; }
-
-    /* Tiêu đề & Khung đặt câu hỏi */
-    .card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
-      padding: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-    .forum-header {
-      background: linear-gradient(135deg, #0284c7, #2563eb, #7c3aed); color: #fff;
-      border: none; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    }
-    .forum-header h1 { font-size: 20px; font-weight: 800; }
-    .forum-header p { font-size: 13px; opacity: 0.92; margin-top: 3px; }
-
-    .form-grid { display: flex; flex-direction: column; gap: 10px; }
-    .row-2 { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
-    select, input, textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-size: 13.5px; outline: none; background: #f8fafc; transition: 0.2s;
-    }
-    select:focus, input:focus, textarea:focus { background: #fff; border-color: #2563eb; }
-    textarea { resize: vertical; min-height: 75px; }
-
-    .btn-primary {
-      align-self: flex-end; background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff;
-      border: none; padding: 9px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Bộ lọc khối lớp */
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .filter-btn {
-      padding: 6px 13px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
-      font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer;
-    }
-    .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-
-    /* Danh sách câu hỏi */
-    .post-list { display: flex; flex-direction: column; gap: 14px; }
-    .post-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #64748b; margin-bottom: 8px; }
-    .post-author { font-weight: 800; color: #0f172a; }
-    .grade-tag { padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 11px; }
-    .g-6 { background: #dcfce7; color: #15803d; }
-    .g-7 { background: #e0f2fe; color: #0369a1; }
-    .g-8 { background: #f1f5f9; color: #0f172a; }
-    .g-9 { background: #ffedd5; color: #c2410c; }
-    .g-Chung { background: #f3e8ff; color: #7e22ce; }
-
-    .post-title { font-size: 16px; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
-    .post-content { font-size: 14px; line-height: 1.6; color: #334155; white-space: pre-wrap; }
-
-    /* Khu vực trả lời */
-    .replies-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
-    .reply-item { background: #f8fafc; border-left: 3px solid #38bdf8; padding: 9px 12px; border-radius: 0 10px 10px 0; font-size: 13.5px; }
-    .reply-meta { font-size: 12px; color: #64748b; margin-bottom: 3px; }
-    .reply-meta b { color: #0f172a; }
-    .reply-form { display: flex; gap: 8px; margin-top: 4px; }
-    .reply-form input { padding: 8px 12px; font-size: 13px; }
-    .reply-form button {
-      background: #0ea5e9; color: #fff; border: none; padding: 0 14px;
-      border-radius: 9px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap;
-    }
-
-    .notice { font-size: 13px; color: #b45309; background: #fef3c7; padding: 10px 12px; border-radius: 10px; border: 1px solid #fde68a; }
-    .empty { text-align: center; color: #64748b; padding: 24px; font-size: 14px; }
-
-    @media (max-width: 560px) {
-      .row-2 { grid-template-columns: 1fr; }
-      .greet-prefix { display: none; }
-    }
-  </style>
+  <title>Diễn đàn học tập — Kho học liệu số môn Tin học THCS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("hoclieu_theme");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./forum-assets/forum.css">
+  <script src="./forum-assets/avatars.js" defer></script>
+  <script src="./forum-assets/forum-app.js" defer></script>
 </head>
 <body>
-  <div class="container">
-    <!-- Thanh tài khoản -->
-    <div class="user-bar">
-      <div class="user-info" id="userText">👋 Đang kiểm tra tài khoản...</div>
-      <div id="userBtns"></div>
-    </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="icon-btn menu-toggle-btn" id="btnMenuToggle" aria-label="Mở menu điều hướng" aria-controls="leftSidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
 
-    <!-- Banner Diễn đàn -->
-    <div class="card forum-header">
-      <div>
-        <h1>💬 Diễn đàn Hỏi – Đáp Tin học THCS</h1>
-        <p>Đặt câu hỏi bài tập, chia sẻ mẹo lập trình và hỗ trợ nhau cùng tiến bộ!</p>
+      <button type="button" class="brand-btn" id="btnBrandHome" aria-label="Về trang chủ diễn đàn">
+        <span class="brand-logo" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">
+          <span class="brand-title">Diễn đàn Tin học THCS</span>
+          <span class="brand-sub">Kho học liệu số</span>
+        </span>
+      </button>
+
+      <form class="topbar-search" id="desktopSearchForm" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" id="desktopSearchInput" placeholder="Tìm bài viết, từ khóa, bài tập..." aria-label="Tìm kiếm bài viết">
+        <button type="button" class="search-clear-btn hidden" id="desktopSearchClear" aria-label="Xóa từ khóa tìm kiếm">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </form>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary btn-create-top" id="btnTopCreatePost" aria-label="Đăng bài viết mới">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span class="btn-label">Đăng bài</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnTopNotif" aria-label="Thông báo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-dot hidden" id="topNotifDot">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnThemeToggle" aria-label="Chuyển giao diện sáng hoặc tối" title="Chuyển sáng/tối">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <div id="topUserSlot"></div>
       </div>
-      <button class="btn-sm btn-login" onclick="loadForum()">🔄 Tải lại</button>
     </div>
+  </header>
 
-    <!-- Khung đặt câu hỏi -->
-    <div class="card" id="askCard">
-      <div id="guestNotice" class="notice" style="display:none;">
-        👤 Em đang xem với tư cách <b>Khách</b>. Hãy <a href="https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp" target="_blank" style="color:#1d4ed8;font-weight:700;">Đăng nhập</a> để đặt câu hỏi và trả lời các bạn nhé!
-      </div>
-      <div id="askForm" class="form-grid" style="display:none;">
-        <div class="row-2">
-          <select id="postGrade">
-            <option value="6">Tin học 6</option>
-            <option value="7">Tin học 7</option>
-            <option value="8">Tin học 8</option>
-            <option value="9">Tin học 9</option>
-            <option value="Chung">Thảo luận chung</option>
-          </select>
-          <input type="text" id="postTitle" placeholder="Tiêu đề câu hỏi (VD: Cách viết vòng lặp trong Scratch...)">
-        </div>
-        <textarea id="postContent" placeholder="Mô tả chi tiết câu hỏi của em ở đây..."></textarea>
-        <button class="btn-primary" id="btnSubmitPost" onclick="submitPost()">Gửi câu hỏi →</button>
-      </div>
-    </div>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-    <!-- Bộ lọc -->
-    <div class="filters">
-      <button class="filter-btn active" onclick="setFilter('ALL', this)">Tất cả</button>
-      <button class="filter-btn" onclick="setFilter('6', this)">Lớp 6</button>
-      <button class="filter-btn" onclick="setFilter('7', this)">Lớp 7</button>
-      <button class="filter-btn" onclick="setFilter('8', this)">Lớp 8</button>
-      <button class="filter-btn" onclick="setFilter('9', this)">Lớp 9</button>
-      <button class="filter-btn" onclick="setFilter('Chung', this)">Chung</button>
-    </div>
-
-    <!-- Danh sách câu hỏi -->
-    <div class="post-list" id="postList">
-      <div class="empty">⏳ Đang tải các câu hỏi từ diễn đàn...</div>
-    </div>
+  <div class="app-shell">
+    <aside class="sidebar-left" id="leftSidebar" aria-label="Danh mục và điều hướng"></aside>
+    <main class="main-content" id="mainContent"></main>
+    <aside class="sidebar-right" id="rightSidebar" aria-label="Thống kê và gợi ý học tập"></aside>
   </div>
 
-  <script>
-    const FORUM_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby17Wnu9FvJsPfhDlomrdjQD9_ikCSzPFuG_6kRREgMqcyaKPPBL_IREGgbshH8pp8q/exec";
-    const LOGIN_URL = "https://sites.google.com/view/khohoclieusothcs/%C4%91%C4%83ng-nh%E1%BA%ADp";
+  <footer class="site-footer">
+    <span>© Kho học liệu số môn Tin học THCS — Không gian học tập &amp; trao đổi tích cực</span>
+    <button type="button" class="admin-stealth-btn" id="btnOpenAdmin" aria-label="Cổng quản trị">Quản trị</button>
+  </footer>
 
-    let currentUser = null;
-    let allPosts = [];
-    let currentFilter = "ALL";
-
-    function escapeHTML(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function renderUserBar() {
-      try { currentUser = JSON.parse(localStorage.getItem("hoclieu_user")); } catch (e) { currentUser = null; }
-      const textEl = document.getElementById("userText");
-      const btnEl = document.getElementById("userBtns");
-
-      if (currentUser && currentUser.fullname) {
-        textEl.innerHTML = `👋 <span class="greet-prefix">Xin chào,</span> <b>${escapeHTML(currentUser.fullname)}</b> <span class="badge-class">Lớp ${escapeHTML(currentUser.classname)}</span>`;
-        btnEl.innerHTML = `<button class="btn-sm" onclick="logout()">Đăng xuất</button>`;
-        document.getElementById("askForm").style.display = "flex";
-        document.getElementById("guestNotice").style.display = "none";
-      } else {
-        textEl.innerHTML = `👤 <span class="greet-prefix">Chế độ</span> <b>Khách</b>`;
-        btnEl.innerHTML = `<a href="${LOGIN_URL}" target="_blank" class="btn-sm btn-login">Đăng nhập</a>`;
-        document.getElementById("askForm").style.display = "none";
-        document.getElementById("guestNotice").style.display = "block";
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem("hoclieu_user");
-      renderUserBar();
-      renderPosts();
-    }
-
-    function setFilter(grade, btn) {
-      currentFilter = grade;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderPosts();
-    }
-
-    async function loadForum() {
-      const listEl = document.getElementById("postList");
-      listEl.innerHTML = `<div class="empty">⏳ Đang tải các câu hỏi...</div>`;
-      try {
-        const res = await fetch(FORUM_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "get_forum" })
-        });
-        const data = await res.json();
-        if (data.status === "success") {
-          allPosts = data.posts || [];
-          renderPosts();
-        } else {
-          listEl.innerHTML = `<div class="empty">⚠️ Không tải được dữ liệu: ${escapeHTML(data.message)}</div>`;
-        }
-      } catch (e) {
-        listEl.innerHTML = `<div class="empty">⚠️ Chưa kết nối được máy chủ Diễn đàn. Hãy kiểm tra lại link Apps Script!</div>`;
-      }
-    }
-
-    function renderPosts() {
-      const listEl = document.getElementById("postList");
-      const filtered = currentFilter === "ALL" ? allPosts : allPosts.filter(p => String(p.grade) === currentFilter);
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">Chưa có câu hỏi nào trong mục này. Hãy là người đầu tiên đặt câu hỏi nhé! ✨</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(p => {
-        const gradeLabel = p.grade === "Chung" ? "Thảo luận chung" : "Tin học " + p.grade;
-        const repliesHTML = (p.replies || []).map(r => `
-          <div class="reply-item">
-            <div class="reply-meta"><b>${escapeHTML(r.fullname)}</b> (Lớp ${escapeHTML(r.classname)}) • ${escapeHTML(r.created_at)}</div>
-            <div>${escapeHTML(r.content)}</div>
-          </div>
-        `).join("");
-
-        const replyFormHTML = currentUser ? `
-          <div class="reply-form">
-            <input type="text" id="reply_${p.id}" placeholder="Viết câu trả lời của em...">
-            <button onclick="submitReply('${p.id}', this)">Trả lời</button>
-          </div>
-        ` : "";
-
-        return `
-          <div class="card">
-            <div class="post-meta">
-              <span class="post-author">👤 ${escapeHTML(p.fullname)}</span>
-              <span class="badge-class">Lớp ${escapeHTML(p.classname)}</span>
-              <span class="grade-tag g-${escapeHTML(p.grade)}">${gradeLabel}</span>
-              <span>• ${escapeHTML(p.created_at)}</span>
-            </div>
-            <div class="post-title">${escapeHTML(p.title)}</div>
-            <div class="post-content">${escapeHTML(p.content)}</div>
-            <div class="replies-box">
-              ${repliesHTML || `<div style="font-size:12.5px;color:#94a3b8;">Chưa có câu trả lời nào.</div>`}
-              ${replyFormHTML}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function submitPost() {
-      if (!currentUser) return alert("Em cần đăng nhập để gửi câu hỏi!");
-      const grade = document.getElementById("postGrade").value;
-      const title = document.getElementById("postTitle").value.trim();
-      const content = document.getElementById("postContent").value.trim();
-      if (!title || !content) return alert("Vui lòng nhập đầy đủ Tiêu đề và Nội dung câu hỏi!");
-
-      const btn = document.getElementById("btnSubmitPost");
-      btn.disabled = true; btn.textContent = "Đang gửi...";
-      try {
-        await fetch(FORUM_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "create_post",
-            username: currentUser.username, fullname: currentUser.fullname, classname: currentUser.classname,
-            grade, title, content
-          })
-        });
-        document.getElementById("postTitle").value = "";
-        document.getElementById("postContent").value = "";
-        await loadForum();
-      } catch (e) {
-        alert("Lỗi khi gửi câu hỏi, thử lại nhé!");
-      } finally {
-        btn.disabled = false; btn.textContent = "Gửi câu hỏi →";
-      }
-    }
-
-    async function submitReply(postId, btn) {
-      if (!currentUser) return alert("Em cần đăng nhập để trả lời!");
-      const input = document.getElementById("reply_" + postId);
-      const content = input.value.trim();
-      if (!content) return;
-
-      btn.disabled = true; btn.textContent = "...";
-      try {
-        await fetch(FORUM_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "create_reply",
-            post_id: postId,
-            username: currentUser.username, fullname: currentUser.fullname, classname: currentUser.classname,
-            content
-          })
-        });
-        await loadForum();
-      } catch (e) {
-        alert("Lỗi khi gửi câu trả lời!");
-        btn.disabled = false; btn.textContent = "Trả lời";
-      }
-    }
-
-    renderUserBar();
-    loadForum();
-    window.addEventListener("storage", e => { if (e.key === "hoclieu_user") { renderUserBar(); renderPosts(); } });
-  </script>
+  <div id="modalRoot"></div>
+  <div id="lightboxRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
