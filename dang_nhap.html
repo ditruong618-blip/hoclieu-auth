@@ -378,6 +378,28 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .cursor-light { display: none; }
     }
+    .field select {
+  width: 100%;
+  padding: 10px 14px 10px 40px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+  background: #f8fafc;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  box-sizing: border-box;
+  transition: all 0.22s ease;
+}
+.field select:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
+}
   </style>
 </head>
 <body>
@@ -486,15 +508,15 @@
               <input type="text" id="fullname" placeholder="Họ và tên (VD: Nguyễn Văn A)">
             </div>
 <div class="field hidden" id="fieldClassname">
-          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          <select id="classname" style="width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 14.5px; font-weight: 600; color: #0f172a; background: #f8fafc; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; -moz-appearance: none;">
-            <option value="" disabled selected>Chọn khối lớp (Lớp 6 - 9)</option>
-            <option value="6">🟢 Lớp 6</option>
-            <option value="7">🟡 Lớp 7</option>
-            <option value="8">🔵 Lớp 8</option>
-            <option value="9">🟣 Lớp 9</option>
-          </select>
-        </div>
+  <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+  <select id="classname">
+    <option value="" disabled selected>Chọn khối lớp (Lớp 6 - 9)</option>
+    <option value="6">🟢 Lớp 6</option>
+    <option value="7">🟡 Lớp 7</option>
+    <option value="8">🔵 Lớp 8</option>
+    <option value="9">🟣 Lớp 9</option>
+  </select>
+</div>
 
             <!-- Hiện ở cả 2 tab -->
             <div class="field">
