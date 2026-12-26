@@ -485,16 +485,15 @@
               <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <input type="text" id="fullname" placeholder="Họ và tên (VD: Nguyễn Văn A)">
             </div>
-            <div class="field hidden" id="fieldClassname" style="position: relative; cursor: pointer;" onclick="document.getElementById('gradeDropdown').style.display = document.getElementById('gradeDropdown').style.display === 'grid' ? 'none' : 'grid'">
+<div class="field hidden" id="fieldClassname">
           <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          <input type="text" id="classname" placeholder="Chọn khối lớp (Lớp 6 - 9)" readonly style="cursor: pointer;">
-          <svg style="width: 18px; height: 18px; color: #7c3aed; flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          <div id="gradeDropdown" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 8px; grid-template-columns: 1fr 1fr; gap: 6px; box-shadow: 0 10px 25px rgba(15,23,42,0.12); z-index: 999;" onclick="event.stopPropagation()">
-            <button type="button" onclick="document.getElementById('classname').value='Lớp 6'; document.getElementById('gradeDropdown').style.display='none';" style="padding: 9px; border: 1px solid #dcfce7; background: #f0fdf4; color: #166534; font-weight: 700; border-radius: 10px; cursor: pointer; font-family: inherit;">🟢 Lớp 6</button>
-            <button type="button" onclick="document.getElementById('classname').value='Lớp 7'; document.getElementById('gradeDropdown').style.display='none';" style="padding: 9px; border: 1px solid #fef9c3; background: #fefce8; color: #854d0e; font-weight: 700; border-radius: 10px; cursor: pointer; font-family: inherit;">🟡 Lớp 7</button>
-            <button type="button" onclick="document.getElementById('classname').value='Lớp 8'; document.getElementById('gradeDropdown').style.display='none';" style="padding: 9px; border: 1px solid #e0f2fe; background: #f0f9ff; color: #075985; font-weight: 700; border-radius: 10px; cursor: pointer; font-family: inherit;">🔵 Lớp 8</button>
-            <button type="button" onclick="document.getElementById('classname').value='Lớp 9'; document.getElementById('gradeDropdown').style.display='none';" style="padding: 9px; border: 1px solid #f3e8ff; background: #faf5ff; color: #6b21a8; font-weight: 700; border-radius: 10px; cursor: pointer; font-family: inherit;">🟣 Lớp 9</button>
-          </div>
+          <select id="classname" style="flex: 1; border: none; background: transparent; outline: none; font-family: inherit; font-size: inherit; color: inherit; cursor: pointer;">
+            <option value="" disabled selected>Chọn khối lớp (Lớp 6 - 9)</option>
+            <option value="Lớp 6">🟢 Lớp 6</option>
+            <option value="Lớp 7">🟡 Lớp 7</option>
+            <option value="Lớp 8">🔵 Lớp 8</option>
+            <option value="Lớp 9">🟣 Lớp 9</option>
+          </select>
         </div>
 
             <!-- Hiện ở cả 2 tab -->
