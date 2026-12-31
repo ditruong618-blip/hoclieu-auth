@@ -328,13 +328,22 @@
       .cursor-light { display: none; }
     }
 .char-scatter-wrap {
+      display: block;
+      width: 100%;
+      text-align: center;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
     }
 
     .char-fx {
       display: inline-block;
+      color: #0284c7;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #0d9488 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
@@ -541,18 +550,22 @@ if (hero && !reduceMotion) {
     el.textContent = "";
     el.classList.add("char-scatter-wrap");
 
-    const chars = Array.from(text).map((ch) => {
-      const span = document.createElement("span");
-      span.className = "char-fx";
-      span.textContent = ch === " " ? "\u00A0" : ch;
-      el.appendChild(span);
-      return span;
-    });
+   const chars = Array.from(text).map((ch) => {
+   if (ch === " ") {
+     el.appendChild(document.createTextNode(" "));
+     return null;
+   }
+   const span = document.createElement("span");
+   span.className = "char-fx";
+   span.textContent = ch;
+   el.appendChild(span);
+   return span;
+ }).filter(Boolean);
 
     // Rời rạc lần lượt từng ký tự khi di chuột hoặc bấm vào
     const scatter = () => {
       chars.forEach((span, i) => {
-        if (span.textContent === "\u00A0") return;
+  
         const dx = (Math.random() - 0.5) * 14; // lệch ngang nhẹ (-7px đến 7px)
         const dy = (Math.random() - 0.5) * 12; // lệch dọc nhẹ (-6px đến 6px)
         const rot = (Math.random() - 0.5) * 14; // xoay nhẹ (-7 độ đến 7 độ)
