@@ -400,6 +400,35 @@
   border-color: #2563eb;
   box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
 }
+    .btn-enter-highlight {
+      position: relative;
+      overflow: hidden;
+      padding: 13px 20px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #2563eb 100%);
+      background-size: 200% auto;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+      animation: pulseGlow 1.8s infinite, barFlow 4s linear infinite;
+    }
+
+    .btn-enter-highlight:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    @keyframes pulseGlow {
+      0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70%  { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .login-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -485,11 +514,12 @@
         <h1 class="phys-el" data-radius="95" data-power="0.75">Chào mừng em đến với không gian học tập số!</h1>
 
         <!-- KHU VỰC ĐÃ ĐĂNG NHẬP SẴN (Tự hiện cho lần sau) -->
-        <div id="loggedSection" class="logged-box hidden">
+       <div id="loggedSection" class="logged-box hidden">
           <div class="logged-name" id="welcomeName"></div>
           <div class="logged-sub" id="welcomeInfo"></div>
-          <button class="btn-submit" onclick="goCatalog()">Vào Kho học liệu ngay →</button>
+          <button class="btn-submit btn-enter-highlight" onclick="goCatalog()">🚀 Vào Kho học liệu ngay →</button>
           <button class="btn-logout" onclick="logout()">Đăng xuất / Đổi tài khoản</button>
+          <p class="login-note">*Lưu ý: Nếu đăng nhập có vấn đề, vui lòng bấm <strong>Đăng xuất</strong> sau đó đăng nhập lại.</p>
         </div>
 
         <!-- KHU VỰC FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
