@@ -327,6 +327,17 @@
       }
       .cursor-light { display: none; }
     }
+.char-scatter-wrap {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .char-fx {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
   </style>
 </head>
 <body>
@@ -516,157 +527,55 @@
     }
 
     /* =================================
-       3. VẬT LÝ VA CHẠM – PHÂN TÁN – LƠ LỬNG – HỒI VỊ (3 GIÂY)
-    ================================= */
-    const hero = document.getElementById("hero");
-    const light = document.getElementById("cursorLight");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   3. HIỆU ỨNG TÁCH KÝ TỰ NHẸ NHÀNG (DI CHUỘT / CHẠM)
+   ================================= */
+const hero = document.getElementById("hero");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (!reduceMotion) {
-      const RETURN_DELAY = 3000; // Hồi vị sau 3 giây
-      const HIT_COOLDOWN = 420;  // Tránh va chạm lặp liên tục trong 1 cú lướt
-      const MAX_X = 115;
-      const MAX_Y = 65;
+if (hero && !reduceMotion) {
+  // Áp dụng cho tiêu đề chính h1 (có thể thêm , h2 nếu muốn)
+  const targets = hero.querySelectorAll("h1");
 
-      const items = Array.from(document.querySelectorAll(".phys-el")).map((el, i) => ({
-        el,
-        radius: parseFloat(el.dataset.radius || "90"),
-        power: parseFloat(el.dataset.power || "1"),
-        // Trạng thái vật lý hiện tại (so với vị trí gốc 0,0)
-        x: 0, y: 0, rot: 0, scale: 1,
-        vx: 0, vy: 0, vRot: 0,
-        state: "idle", // idle | scattered | returning
-        impactTime: 0,
-        lastHit: 0,
-        // Tham số lơ lửng không đồng bộ
-        phase: i * 1.37 + Math.random() * 2,
-        speed: 0.0012 + (i % 4) * 0.00025,
-        floatAmp: 2.2 + (i % 3) * 0.9,
-        driftPhase: Math.random() * Math.PI * 2
-      }));
+  targets.forEach((el) => {
+    const text = el.textContent;
+    el.textContent = "";
+    el.classList.add("char-scatter-wrap");
 
-      // Kích hoạt đẩy các phần tử trong vùng ảnh hưởng tại tọa độ (clientX, clientY)
-      function applyImpulse(clientX, clientY, radiusScale = 1) {
-        const now = performance.now();
+    const chars = Array.from(text).map((ch) => {
+      const span = document.createElement("span");
+      span.className = "char-fx";
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      el.appendChild(span);
+      return span;
+    });
 
-        items.forEach(item => {
-          if (now - item.lastHit < HIT_COOLDOWN) return;
-
-          const rect = item.el.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-
-          // Khoảng cách từ con trỏ đến cạnh gần nhất của phần tử
-          const nearX = Math.max(rect.left, Math.min(clientX, rect.right));
-          const nearY = Math.max(rect.top, Math.min(clientY, rect.bottom));
-          const dist = Math.hypot(clientX - nearX, clientY - nearY);
-          const triggerRadius = (item.radius * 0.55) * radiusScale;
-
-          if (dist < triggerRadius) {
-            let angle = Math.atan2(cy - clientY, cx - clientX);
-            // Thêm độ lệch góc tự nhiên
-            angle += (Math.random() - 0.5) * 0.9;
-
-            const force = (5.5 + Math.random() * 4.5) * item.power;
-            item.vx = Math.cos(angle) * force;
-            item.vy = Math.sin(angle) * force * 0.85;
-            item.vRot = (Math.random() - 0.5) * 3.8 * item.power;
-            item.scale = 1 + (Math.random() * 0.06 - 0.02);
-
-            item.state = "scattered";
-            item.impactTime = now;
-            item.lastHit = now;
-          }
-        });
-      }
-
-      // Di chuột trên máy tính
-      hero.addEventListener("pointermove", e => {
-        if (e.pointerType !== "mouse") return;
-        const rect = hero.getBoundingClientRect();
-        light.style.left = (e.clientX - rect.left) + "px";
-        light.style.top = (e.clientY - rect.top) + "px";
-        light.style.opacity = "0.85";
-        applyImpulse(e.clientX, e.clientY, 1);
+    // Rời rạc lần lượt từng ký tự khi di chuột hoặc bấm vào
+    const scatter = () => {
+      chars.forEach((span, i) => {
+        if (span.textContent === "\u00A0") return;
+        const dx = (Math.random() - 0.5) * 14; // lệch ngang nhẹ (-7px đến 7px)
+        const dy = (Math.random() - 0.5) * 12; // lệch dọc nhẹ (-6px đến 6px)
+        const rot = (Math.random() - 0.5) * 14; // xoay nhẹ (-7 độ đến 7 độ)
+        span.style.transitionDelay = `${i * 22}ms`;
+        span.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
       });
+    };
 
-      hero.addEventListener("pointerleave", () => {
-        light.style.opacity = "0";
+    // Lập tức trở lại bình thường khi bỏ chuột hoặc thả tay
+    const reset = () => {
+      chars.forEach((span) => {
+        span.style.transitionDelay = "0ms";
+        span.style.transform = "translate(0px, 0px) rotate(0deg)";
       });
+    };
 
-      // Tương tác thay thế trên màn hình cảm ứng (chạm để tạo sóng đẩy)
-      hero.addEventListener("pointerdown", e => {
-        if (e.pointerType === "mouse") return;
-        const rect = hero.getBoundingClientRect();
-        const ripple = document.createElement("span");
-        ripple.className = "touch-ripple";
-        ripple.style.left = (e.clientX - rect.left) + "px";
-        ripple.style.top = (e.clientY - rect.top) + "px";
-        hero.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 680);
-
-        applyImpulse(e.clientX, e.clientY, 1.55);
-      });
-
-      // Vòng lặp vật lý duy nhất 60fps
-      function tick(now) {
-        items.forEach(item => {
-          const idleX = Math.cos(now * item.speed + item.phase) * (item.floatAmp * 0.7);
-          const idleY = Math.sin(now * item.speed * 1.15 + item.phase) * item.floatAmp;
-          const idleRot = Math.sin(now * item.speed * 0.8 + item.phase) * 0.7;
-
-          if (item.state === "idle") {
-            item.x = idleX;
-            item.y = idleY;
-            item.rot = idleRot;
-            item.scale = 1;
-          } else if (item.state === "scattered") {
-            const elapsed = now - item.impactTime;
-
-            // Giảm tốc dần rồi lơ lửng tự do trong không gian
-            item.vx *= 0.935;
-            item.vy *= 0.935;
-            item.vRot *= 0.945;
-
-            const driftX = Math.sin(now * 0.0022 + item.driftPhase) * 0.32;
-            const driftY = Math.cos(now * 0.0019 + item.driftPhase) * 0.32;
-
-            item.x = Math.max(-MAX_X, Math.min(MAX_X, item.x + item.vx + driftX));
-            item.y = Math.max(-MAX_Y, Math.min(MAX_Y, item.y + item.vy + driftY));
-            item.rot = Math.max(-22, Math.min(22, item.rot + item.vRot + Math.sin(now * 0.002 + item.phase) * 0.08));
-
-            // Đủ 3 giây -> chuyển sang trạng thái hồi vị
-            if (elapsed >= RETURN_DELAY) {
-              item.state = "returning";
-            }
-          } else if (item.state === "returning") {
-            // Lực hút mượt kéo về đúng vị trí ban đầu
-            item.x += (idleX - item.x) * 0.085;
-            item.y += (idleY - item.y) * 0.085;
-            item.rot += (idleRot - item.rot) * 0.085;
-            item.scale += (1 - item.scale) * 0.1;
-
-            if (
-              Math.hypot(item.x - idleX, item.y - idleY) < 0.35 &&
-              Math.abs(item.rot - idleRot) < 0.15
-            ) {
-              item.x = idleX;
-              item.y = idleY;
-              item.rot = idleRot;
-              item.scale = 1;
-              item.state = "idle";
-            }
-          }
-
-          item.el.style.transform =
-            `translate3d(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px, 0) rotate(${item.rot.toFixed(2)}deg) scale(${item.scale.toFixed(3)})`;
-        });
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    }
+    el.addEventListener("pointerenter", scatter);
+    el.addEventListener("pointerdown", scatter);
+    el.addEventListener("pointerleave", reset);
+    el.addEventListener("pointerup", reset);
+    el.addEventListener("pointercancel", reset);
+  });
+}
 
     renderBar();
     window.addEventListener("storage", e => {
