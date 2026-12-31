@@ -764,30 +764,6 @@
           }
         });
       }
-
-      stage.addEventListener("pointermove", e => {
-        if (e.pointerType !== "mouse") return;
-        const rect = stage.getBoundingClientRect();
-        light.style.left = (e.clientX - rect.left) + "px";
-        light.style.top = (e.clientY - rect.top) + "px";
-        light.style.opacity = "0.9";
-        applyImpulse(e.clientX, e.clientY, 1);
-      });
-
-      stage.addEventListener("pointerleave", () => { light.style.opacity = "0"; });
-
-      stage.addEventListener("pointerdown", e => {
-        if (e.pointerType === "mouse") return;
-        const rect = stage.getBoundingClientRect();
-        const ripple = document.createElement("span");
-        ripple.className = "touch-ripple";
-        ripple.style.left = (e.clientX - rect.left) + "px";
-        ripple.style.top = (e.clientY - rect.top) + "px";
-        stage.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 680);
-        applyImpulse(e.clientX, e.clientY, 1.5);
-      });
-
       function tick(now) {
         items.forEach(item => {
           const idleX = Math.cos(now * item.speed + item.phase) * (item.floatAmp * 0.7);
